@@ -39,7 +39,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF6F8F7),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -58,7 +58,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFFF9F0A),
+                color: const Color(0xFFFF6B35),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
@@ -82,7 +82,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
       ),
       body: RefreshIndicator(
         onRefresh: _vm.refresh,
-        color: const Color(0xFF007AFF),
+        color: const Color(0xFF137547),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
           children: [
@@ -178,7 +178,7 @@ class _StatCard extends StatelessWidget {
   final IconData icon;
   final Color color;
 
-  _StatCard({
+  const _StatCard({
     required this.title,
     required this.value,
     required this.icon,
