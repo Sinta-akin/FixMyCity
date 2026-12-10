@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:fixmycity/viewmodels/feed_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
+import 'package:fixmycity/widgets/language_toggle.dart';
 import 'package:fixmycity/widgets/issue_card.dart';
 import 'package:fixmycity/widgets/empty_state.dart';
+import 'package:fixmycity/widgets/primary_button.dart';
+import 'package:fixmycity/views/report_issue_view.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -21,7 +24,10 @@ class _HomeViewState extends State<HomeView> {
   @override
   void initState() {
     super.initState();
-    _vm = FeedViewModel(AppDI.instance.issueRepository);
+    _vm = FeedViewModel(
+      AppDI.instance.issueRepository,
+      AppDI.instance.authRepository,
+    );
     _vm.addListener(() => setState(() {}));
     _vm.load();
   }
@@ -67,7 +73,17 @@ class _HomeViewState extends State<HomeView> {
           IconButton(
             icon: const Icon(Icons.translate, size: 20),
             onPressed: () {
-              // Language toggle handled in Profile view
+              showDialog(
+                context: context,
+                builder: (_) => AlertDialog(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  title: Text(l10n.s('language')),
+                  content: LanguageToggle(
+                    currentLang: _vm.language,
+                    onChanged: (lang) => _vm.toggleLanguage(),
+                  ),
+                ),
+              );
             },
             tooltip: l10n.s('language'),
           ),
@@ -83,6 +99,115 @@ class _HomeViewState extends State<HomeView> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
           children: [
+            if (_vm.pendingSyncCount > 0)
+              Card(
+                color: const Color(0xFFE5F1FF),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.cloud_off,
+                    color: Color(0xFF456081),
+                  ),
+                  title: Text(
+                    '${_vm.pendingSyncCount} ${l10n.s('pending_sync')}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  trailing: TextButton(
+                    onPressed: _vm.refresh,
+                    child: Text(l10n.s('sync_done')),
+                  ),
+                ),
+              ),
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: PrimaryButton(
+                label: '+ ${l10n.s('report_issue')}',
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ReportIssueView(),
+                  ),
+                ),
+                fullWidth: true,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.s('points'),
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${_vm.totalCount}',
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF137547),
+                            ),
+                          ),
+                          Text(
+                            l10n.s('active'),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.s('resolved'),
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${_vm.resolvedCount}',
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF43A047),
+                            ),
+                          ),
+                          Text(
+                            'In Ward 12',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
             if (_vm.isLoading)
               const _SkeletonRow()
             else if (_vm.issues.isEmpty)

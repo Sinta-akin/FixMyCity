@@ -24,7 +24,10 @@ class _MyReportsViewState extends State<MyReportsView>
   @override
   void initState() {
     super.initState();
-    _vm = FeedViewModel(AppDI.instance.issueRepository);
+    _vm = FeedViewModel(
+      AppDI.instance.issueRepository,
+      AppDI.instance.authRepository,
+    );
     _vm.addListener(() => setState(() {}));
     _tabController = TabController(length: 3, vsync: this);
     _vm.load();

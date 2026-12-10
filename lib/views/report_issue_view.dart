@@ -170,6 +170,31 @@ class _ReportIssueViewState extends State<ReportIssueView> {
             maxLines: 3,
             onChanged: _vm.setDescription,
           ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: _vm.toggleVoiceRecording,
+                  icon: Icon(
+                    _vm.isRecording ? Icons.stop : Icons.mic,
+                    color: _vm.isRecording ? const Color(0xFFFF3B30) : null,
+                  ),
+                  label: Text(
+                    _vm.isRecording
+                        ? l10n.s('recording')
+                        : l10n.s('voice_note'),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

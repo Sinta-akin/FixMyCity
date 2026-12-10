@@ -4,12 +4,14 @@
 import 'package:fixmycity/viewmodels/base_viewmodel.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/data/repositories/issue_repository.dart';
+import 'package:fixmycity/data/repositories/auth_repository.dart';
 
 enum FeedSort { newest, oldest, severity }
 
 class FeedViewModel extends BaseViewModel {
-  FeedViewModel(this._issueRepository);
+  FeedViewModel(this._issueRepository, this._authRepository);
   final IssueRepository _issueRepository;
+  final AuthRepository _authRepository;
 
   List<IssueReport> _issues = [];
   ReportStatus? _statusFilter;
@@ -28,6 +30,15 @@ class FeedViewModel extends BaseViewModel {
   int get pendingSyncCount => _issueRepository.getPendingSync().length;
   List<IssueReport> get pendingSyncIssues => _issueRepository.getPendingSync();
   int get slaBreachCount => _issueRepository.getSLABreaches();
+
+  String get language => _authRepository.getLanguage();
+
+  void toggleLanguage() {
+    final currentLang = _authRepository.getLanguage();
+    final newLang = currentLang == 'en' ? 'ne' : 'en';
+    _authRepository.setLanguage(newLang);
+    notifyListeners();
+  }
 
   List<IssueReport> get filteredIssues {
     var list = _issues;

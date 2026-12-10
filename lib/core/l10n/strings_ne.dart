@@ -98,6 +98,7 @@ const Map<String, String> stringsNe = {
   'sort_newest': 'नयाँ',
   'sort_oldest': 'पुरानो',
   'sort_severity': 'गम्भीरता',
+  'open_issues': 'खुला समस्याहरू',
   'points_label': '{points} अंक',
   'badge_locked': 'लक भएको',
   'view_details': 'विवरण हेर्नुहोस्',
