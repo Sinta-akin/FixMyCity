@@ -10,7 +10,12 @@ import 'package:fixmycity/viewmodels/splash_viewmodel.dart';
 class AppDI {
   AppDI._();
   static AppDI? _instance;
-  static AppDI get instance => _instance!;
+  static AppDI get instance {
+    if (_instance == null) {
+      throw StateError('AppDI.init() must be called before accessing FixMyCity.instance');
+    }
+    return _instance!;
+  }
 
   late final LocalStorage localStorage;
   late final IssueRepository issueRepository;
@@ -21,7 +26,8 @@ class AppDI {
   static Future<void> init() async {
     _instance = AppDI._();
     final storage = await LocalStorage.getInstance();
-    _instance!..localStorage = storage
+    _instance = AppDI._()
+      ..localStorage = storage
       ..issueRepository = IssueRepository(storage)
       ..locationRepository = LocationRepository(storage)
       ..authRepository = AuthRepository(storage)
