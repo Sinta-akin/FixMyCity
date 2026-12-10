@@ -1,5 +1,5 @@
-// FixMyStreet — Language Toggle (EN / ने)
-// ponytail: stateless toggle, caller handles state
+// FixMyStreet — Language Toggle (EN / नेपाली)
+// ponytail: stateless pill-style toggle matching the screenshot design
 
 import 'package:flutter/material.dart';
 
@@ -14,28 +14,21 @@ class LanguageToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0x0D000000), width: 0.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _Pill(
-            label: 'EN',
-            active: currentLang == 'en',
-            onTap: () => onChanged('en'),
-          ),
-          const SizedBox(width: 6),
-          _Pill(
-            label: 'ने',
-            active: currentLang == 'ne',
-            onTap: () => onChanged('ne'),
-          ),
-        ],
-      ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Pill(
+          label: 'EN',
+          active: currentLang == 'en',
+          onTap: () => onChanged('en'),
+        ),
+        const SizedBox(width: 8),
+        _Pill(
+          label: 'ने',
+          active: currentLang == 'ne',
+          onTap: () => onChanged('ne'),
+        ),
+      ],
     );
   }
 }
@@ -51,17 +44,17 @@ class _Pill extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFFE5F1FF) : Colors.transparent,
+          color: active ? const Color(0xFF007AFF) : const Color(0xFFF2F2F7),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: active ? const Color(0xFF007AFF) : const Color(0xFF6E6E73),
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: active ? Colors.white : const Color(0xFF6E6E73),
           ),
         ),
       ),

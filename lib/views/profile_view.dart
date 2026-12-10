@@ -148,6 +148,29 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       const Divider(height: 1),
                       ListTile(
+                        leading: Icon(
+                          _vm.isDarkMode
+                              ? Icons.dark_mode
+                              : Icons.light_mode,
+                          color: const Color(0xFF007AFF),
+                        ),
+                        title: Text(
+                          _vm.isDarkMode
+                              ? l10n.s('dark_mode')
+                              : l10n.s('light_mode'),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF007AFF),
+                          ),
+                        ),
+                        trailing: Switch(
+                          value: _vm.isDarkMode,
+                          onChanged: (_) => _vm.toggleDarkMode(),
+                          activeColor: const Color(0xFF007AFF),
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
                         leading: const Icon(Icons.person_off, color: Color(0xFF007AFF)),
                         title: Text(
                           _vm.isOfficerMode

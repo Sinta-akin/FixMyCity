@@ -13,9 +13,11 @@ class ProfileViewModel extends BaseViewModel {
 
   UserProfile _profile = UserProfile();
   bool _isOfficerMode = false;
+  bool _isDarkMode = false;
 
   UserProfile get profile => _profile;
   bool get isOfficerMode => _isOfficerMode;
+  bool get isDarkMode => _isDarkMode;
   String get language => _profile.language;
   String get displayName => _profile.name;
   int get points => _profile.points;
@@ -24,6 +26,7 @@ class ProfileViewModel extends BaseViewModel {
   Future<void> load() async {
     await runAsync(() async {
       _profile = _authRepository.getProfile();
+      _isDarkMode = _profile.isDarkMode;
       notifyListeners();
     });
   }
@@ -32,6 +35,13 @@ class ProfileViewModel extends BaseViewModel {
     final newLang = _profile.language == 'en' ? 'ne' : 'en';
     _profile = _profile.copyWith(language: newLang);
     _authRepository.setLanguage(newLang);
+    notifyListeners();
+  }
+
+  void toggleDarkMode() {
+    _isDarkMode = !_isDarkMode;
+    _profile = _profile.copyWith(isDarkMode: _isDarkMode);
+    _authRepository.setLanguage(_profile.language); // save profile
     notifyListeners();
   }
 
