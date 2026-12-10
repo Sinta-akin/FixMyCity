@@ -215,6 +215,18 @@ const demoLandmarks = [
 String generateTicketId() =>
     'FMS-${DateTime.now().millisecondsSinceEpoch.toString().substring(8)}';
 
+/// Local asset image for a category (no external URLs).
+String assetForCategory(Category c) => switch (c) {
+  Category.pothole => 'assets/images/pothole.png',
+  Category.garbage => 'assets/images/garbage.png',
+  Category.waterLeakage => 'assets/images/water.png',
+  Category.streetlight => 'assets/images/streetlight.png',
+  Category.damagedRoad => 'assets/images/placeholder.png',
+  Category.publicToilet => 'assets/images/placeholder.png',
+  Category.strayAnimal => 'assets/images/placeholder.png',
+  Category.other => 'assets/images/placeholder.png',
+};
+
 /// EN/HI strings in one map — no ARB, no intl package
 const strings = {
   'en': {

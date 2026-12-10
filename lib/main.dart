@@ -486,16 +486,11 @@ class _IssueCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  report.photoPath,
-                  width: 64,
-                  height: 64,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      Container(width: 64, height: 64, color: Colors.grey[200]),
-                ),
+              _reportImage(
+                report.photoPath,
+                width: 64,
+                height: 64,
+                fit: BoxFit.cover,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1112,8 +1107,8 @@ class MapScreen extends StatelessWidget {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.network(
-              'https://lh3.googleusercontent.com/aida/ALJJyrALWa-QReMgkyMUnkIkZilbxvEI3-OcSdLIaii2CKilHHh3hoO86SOqa1OkkvOAgECSrEuyUc03upyHhFGIzxeTZSgSauv6MzJvDUtN_PEKn8TCaOlUO8mimlIeNplQuz6bJyqpxlUmL0LmEGhpnvQZXWQKVflaCXWNzWvKLpuqT2eAjliCivEP2sOJFIEPHkIRe7feiIJoMpbPn6Reup284-M-2ARHldiynD9wV0Dw0cZiFveN',
+            child: Image.asset(
+              'assets/images/placeholder.png',
               fit: BoxFit.cover,
             ),
           ),
@@ -1283,7 +1278,6 @@ class _MapPin extends StatelessWidget {
 
 class _MapBottomSheet extends StatelessWidget {
   const _MapBottomSheet({
-    super.key,
     required this.report,
     required this.lang,
     required this.storage,
@@ -1302,14 +1296,11 @@ class _MapBottomSheet extends StatelessWidget {
         children: [
           Row(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  report.photoPath,
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
-                ),
+              _reportImage(
+                report.photoPath,
+                width: 56,
+                height: 56,
+                fit: BoxFit.cover,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1404,10 +1395,7 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.network(r.photoPath, height: 220, fit: BoxFit.cover),
-          ),
+          _reportImage(r.photoPath, height: 220, fit: BoxFit.cover),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -1475,7 +1463,7 @@ class _IssueDetailScreenState extends State<IssueDetailScreen> {
                       label: Text(
                         _confirmed
                             ? '${tr('confirmed')} (+5 pts added!)'
-                            : '${tr('confirm_issue')}',
+                            : tr('confirm_issue'),
                       ),
                       onPressed: _confirmed
                           ? null
@@ -1809,17 +1797,13 @@ class _ReportListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tr = (String k) => trStr(k, lang);
     final pts = report.status == Status.resolved ? 20 : 10;
     return ListTile(
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.network(
-          report.photoPath,
-          width: 56,
-          height: 56,
-          fit: BoxFit.cover,
-        ),
+      leading: _reportImage(
+        report.photoPath,
+        width: 56,
+        height: 56,
+        fit: BoxFit.cover,
       ),
       title: Text(
         report.category.label,
@@ -1926,12 +1910,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 32,
-                  backgroundImage: NetworkImage(
-                    'https://lh3.googleusercontent.com/aida/ALJJyrC_VW_xRIOxAgZz5TAhAVQkCVfSwNTBHKlcbHLXyAvKJ3Q_ewINRMeIDfj9YM2lis3ykWp5Ii1GkX7-GLVb1GVda9b2WG456Aji3M-hsjKNAhBBWpb47Qnwz1ZYgaRRkfgrzo7bGolGbr47dZUZwp27oZSKH09gidYnvghu46Lh73_OC3T3w30VJrsLKAyseFLcS0BOndpwuk24r3Ko-tbbU5SRATxm99RyNZ2XwYUDPWE4Xh9Vrw',
-                  ),
-                ),
+                _avatarImage(radius: 32),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -2493,14 +2472,11 @@ class _OfficerQueueTile extends StatelessWidget {
             : BorderSide.none,
       ),
       child: ListTile(
-        leading: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: Image.network(
-            report.photoPath,
-            width: 56,
-            height: 56,
-            fit: BoxFit.cover,
-          ),
+        leading: _reportImage(
+          report.photoPath,
+          width: 56,
+          height: 56,
+          fit: BoxFit.cover,
         ),
         title: Row(
           children: [
@@ -2699,12 +2675,7 @@ class _OfficerIssueDetailScreenState extends State<OfficerIssueDetailScreen> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundImage: NetworkImage(
-                          'https://lh3.googleusercontent.com/aida/ALJJyrC_VW_xRIOxAgZz5TAhAVQkCVfSwNTBHKlcbHLXyAvKJ3Q_ewINRMeIDfj9YM2lis3ykWp5Ii1GkX7-GLVb1GVda9b2WG456Aji3M-hsjKNAhBBWpb47Qnwz1ZYgaRRkfgrzo7bGolGbr47dZUZwp27oZSKH09gidYnvghu46Lh73_OC3T3w30VJrsLKAyseFLcS0BOndpwuk24r3Ko-tbbU5SRATxm99RyNZ2XwYUDPWE4Xh9Vrw',
-                        ),
-                      ),
+                      _avatarImage(radius: 18),
                       const SizedBox(width: 8),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2750,14 +2721,11 @@ class _OfficerIssueDetailScreenState extends State<OfficerIssueDetailScreen> {
               Expanded(
                 child: Column(
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        r.photoPath,
-                        height: 120,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                      ),
+                    _reportImage(
+                      r.photoPath,
+                      height: 120,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -2771,41 +2739,21 @@ class _OfficerIssueDetailScreenState extends State<OfficerIssueDetailScreen> {
               Expanded(
                 child: Column(
                   children: [
-                    _hasAfterPhoto
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.network(
-                              'https://lh3.googleusercontent.com/aida/ALJJyrB2Lc6du82tdr4K_DOWP3q27z_ZgZIUEW_AXS4fJ8T9DHN2Xx4y93TULp9771rDtQAD5M0R30QUeMiz53iwHx5J9hZ5or2rfT9JNKzRyt-bWfyjm3tPfzpDM67UagQ57RGKDmGI5Xbf1hwwd57Ns6GccPd2-b0ltO6nlHszvcnLk5wkp2M4Hm68wyx-gxmtX7bdqAJjxvxc1iMz_E7lIrWG9NGSfzYBtR-rnP4Syf_abtflVB4BBw',
-                              height: 120,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
+                    _hasAfterPhoto && r.resolutionPhotoPath != null
+                        ? _reportImage(
+                            r.resolutionPhotoPath!,
+                            height: 120,
+                            width: double.infinity,
                           )
                         : Container(
                             height: 120,
                             width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[100],
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: Colors.grey[300]!,
-                                style: BorderStyle.solid,
-                              ),
-                            ),
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(
-                                    Icons.add_a_photo,
-                                    size: 32,
-                                    color: Colors.grey,
-                                  ),
-                                  Text(
-                                    tr('after_photo'),
-                                    style: TextStyle(color: Colors.grey[600]),
-                                  ),
-                                ],
+                            color: Colors.grey[100],
+                            child: const Center(
+                              child: Icon(
+                                Icons.add_a_photo,
+                                size: 32,
+                                color: Colors.grey,
                               ),
                             ),
                           ),
@@ -2867,8 +2815,7 @@ class _OfficerIssueDetailScreenState extends State<OfficerIssueDetailScreen> {
                 ? () async {
                     setState(() {
                       r.status = Status.resolved;
-                      r.resolutionPhotoPath =
-                          'https://lh3.googleusercontent.com/aida/ALJJyrB2Lc6du82tdr4K_DOWP3q27z_ZgZIUEW_AXS4fJ8T9DHN2Xx4y93TULp9771rDtQAD5M0R30QUeMiz53iwHx5J9hZ5or2rfT9JNKzRyt-bWfyjm3tPfzpDM67UagQ57RGKDmGI5Xbf1hwwd57Ns6GccPd2-b0ltO6nlHszvcnLk5wkp2M4Hm68wyx-gxmtX7bdqAJjxvxc1iMz_E7lIrWG9NGSfzYBtR-rnP4Syf_abtflVB4BBw';
+                      r.resolutionPhotoPath = 'assets/images/placeholder.png';
                       r.updatedAt = DateTime.now();
                     });
                     await widget.storage.updateReport(r);
@@ -2958,3 +2905,18 @@ String _timeAgo(DateTime dt) {
 
 String _formatTime(DateTime dt) =>
     '${dt.day}/${dt.month}/${dt.year} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+
+/// Report image: local asset or local file, with placeholder fallback.
+Widget _reportImage(String path, {double? width, double? height, BoxFit? fit}) {
+  final widget = path.startsWith('assets/')
+      ? Image.asset(path, width: width, height: height, fit: fit)
+      : Image.file(File(path), width: width, height: height, fit: fit);
+  return ClipRRect(borderRadius: BorderRadius.circular(8), child: widget);
+}
+
+/// Avatar image: local asset with fallback color.
+Widget _avatarImage({double radius = 24}) => CircleAvatar(
+  radius: radius,
+  backgroundColor: const Color(0xFFEBEFE8),
+  backgroundImage: const AssetImage('assets/images/avatar.png'),
+);
