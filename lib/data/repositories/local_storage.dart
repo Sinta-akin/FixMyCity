@@ -27,8 +27,12 @@ class LocalStorage {
   List<IssueReport> getIssues() {
     final json = _prefs.getString(_kReports);
     if (json == null) return [];
-    final list = jsonDecode(json) as List;
-    return list.map((e) => IssueReport.fromJson(e as Map<String, dynamic>)).toList();
+    final dynamic decoded = jsonDecode(json);
+    if (decoded == null || decoded is! List) return [];
+    return decoded
+        .whereType<Map<String, dynamic>>()
+        .map((e) => IssueReport.fromJson(e))
+        .toList();
   }
 
   Future<void> saveIssues(List<IssueReport> issues) async {
