@@ -135,7 +135,7 @@ class SeverityBadge extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.30), width: 0.5),
       ),
       child: Text(
-        '${level.labelEn} • ${_scoreText(level)}',
+        '${label} • ${_scoreText(level)}',
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
