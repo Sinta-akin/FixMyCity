@@ -40,14 +40,6 @@ class StatusTimeline extends StatelessWidget {
       _TimelineStep(ReportStatus.resolved, l.s('status_resolved'), r.updatedAt, done: r.status == ReportStatus.resolved),
     ];
   }
-
-  String _neLabel(ReportStatus s) => switch (s) {
-        ReportStatus.submitted => 'बुझाइएको',
-        ReportStatus.verified => 'प्रमाणित',
-        ReportStatus.assigned => 'नियुक्त',
-        ReportStatus.inProgress => 'कार्यरत',
-        ReportStatus.resolved => 'समाधान भएको',
-      };
 }
 
 class _TimelineStep {

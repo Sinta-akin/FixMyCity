@@ -2,7 +2,6 @@
 // ponytail: status timeline, upvote, WhatsApp share, officer actions
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:fixmycity/viewmodels/issue_detail_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
