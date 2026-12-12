@@ -13,6 +13,7 @@ import 'package:fixmycity/widgets/glass_bottom_sheet.dart';
 import 'package:fixmycity/widgets/category_pill.dart';
 import 'package:fixmycity/widgets/issue_card.dart';
 import 'package:fixmycity/widgets/primary_button.dart';
+import 'package:fixmycity/core/config.dart';
 import 'package:fixmycity/views/issue_detail_view.dart';
 
 class MapView extends StatefulWidget {
@@ -64,9 +65,9 @@ class _MapViewState extends State<MapView> {
               ),
               children: [
                 TileLayer(
-                  urlTemplate:
-                      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  subdomains: const ['a', 'b', 'c'],
+                  urlTemplate: tileUrlTemplate,
+                  userAgentPackageName: 'com.fixmystreet.fixmystreet',
+                  additionalOptions: {'attribution': tileAttribution},
                 ),
                 ..._vm.visibleIssues.map((issue) {
                   final pos = LatLng(
@@ -100,7 +101,8 @@ class _MapViewState extends State<MapView> {
                 children: [
                   CategoryPill(
                     category: IssueCategory.roadFootpath,
-                    isSelected: _vm.categoryFilter == IssueCategory.roadFootpath,
+                    isSelected:
+                        _vm.categoryFilter == IssueCategory.roadFootpath,
                     onTap: () => _vm.setCategoryFilter(
                       _vm.categoryFilter == IssueCategory.roadFootpath
                           ? null
@@ -128,6 +130,21 @@ class _MapViewState extends State<MapView> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 8,
+            left: 8,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: Text(
+                tileAttribution,
+                style: const TextStyle(fontSize: 10, color: Color(0xFF6E6E73)),
               ),
             ),
           ),
@@ -276,7 +293,10 @@ class _DetailSheetContent extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(6),
@@ -332,7 +352,8 @@ class _DetailSheetContent extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => IssueDetailView(ticketId: report.ticketId),
+                        builder: (_) =>
+                            IssueDetailView(ticketId: report.ticketId),
                       ),
                     );
                   },

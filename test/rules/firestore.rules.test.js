@@ -1,0 +1,55 @@
+// Firestore rules tests (emulator). Run: firebase emulators:exec "npm test" --only firestore,auth
+// Requires: npm i -D @firebase/rules-unit-testing firebase
+const { initializeTestEnvironment, assertFails, assertSucceeds } = require("@firebase/rules-unit-testing");
+const fs = require("fs");
+
+let testEnv;
+
+beforeAll(async () => {
+  testEnv = await initializeTestEnvironment({
+    projectId: "fixmystreet-demo",
+    firestore: { rules: fs.readFileSync(require("path").join(__dirname, "../../firestore.rules"), "utf8") },
+  });
+});
+
+afterAll(async () => { await testEnv.cleanup(); });
+beforeEach(async () => { await testEnv.clearFirestore(); });
+
+describe("FixMyStreet rules", () => {
+  it("citizen can create own submitted report", async () => {
+    const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
+    await assertSucceeds(alice.doc("issues/FMS-1").set({
+      reporterUid: "alice", status: "submitted", confirmations: 0, pointsAwarded: false, wardKey: "KMC|Kathmandu|12",
+    }));
+  });
+
+  it("citizen cannot set points or resolved status on create", async () => {
+    const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
+    await assertFails(alice.doc("issues/FMS-2").set({
+      reporterUid: "alice", status: "resolved", confirmations: 99, pointsAwarded: true,
+    }));
+  });
+
+  it("citizen cannot read profile of another user", async () => {
+    const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
+    await assertFails(alice.doc("users/bob").get());
+  });
+
+  it("officer can resolve with photo path", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc("issues/FMS-3").set({
+        reporterUid: "alice", status: "inProgress", wardKey: "KMC|Kathmandu|12", resolutionPhotoUrl: null,
+      });
+    });
+    const officer = testEnv.authenticatedContext("officer1", { role: "officer", wardKeys: ["KMC|Kathmandu|12"] }).firestore();
+    await assertSucceeds(officer.doc("issues/FMS-3").update({ status: "resolved", resolutionPhotoUrl: "resolutions/x/after.jpg" }));
+  });
+
+  it("citizen cannot update issue status", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc("issues/FMS-4").set({ reporterUid: "alice", status: "submitted", wardKey: "KMC|Kathmandu|12" });
+    });
+    const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
+    await assertFails(alice.doc("issues/FMS-4").update({ status: "resolved" }));
+  });
+});

@@ -36,3 +36,13 @@
 | flutter_map_tile_caching | OSM tile caching |
 | geocoding | Reverse geocoding |
 | flutter_localizations | Intl-based localization |
+
+## Phase 2 additions
+| Package | Version (pubspec.lock) | Licence | Why |
+|---|---|---|---|
+| go_router | ^14.8.1 | BSD-3 | StatefulShellRoute + role redirect guards |
+| cupertino_icons | ^1.0.9 | MIT | Bundled icon set (no web font) |
+| connectivity_plus | ^7.3.1 | BSD-3 | Offline/online sync trigger |
+| flutter_localizations | sdk | BSD-3 | Material/Cupertino delegates for ne locale |
+| firebase_core/auth/firestore/storage/app_check | latest resolvable | Apache-2.0 | Guarded init; demo runs without config |
+| functions: firebase-admin/functions | ^12.1/^5.0 | Apache-2.0 | Server-only points/roles/confirm |

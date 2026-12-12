@@ -7,7 +7,8 @@ import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/views/home_view.dart';
 
 class SplashView extends StatefulWidget {
-  const SplashView({super.key});
+  const SplashView({super.key, this.onDone});
+  final VoidCallback? onDone;
 
   @override
   State<SplashView> createState() => _SplashViewState();
@@ -34,15 +35,18 @@ class _SplashViewState extends State<SplashView>
       duration: const Duration(milliseconds: 900),
     );
 
-    _iconScale = Tween<double>(begin: 0.72, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
-    _iconTranslateY = Tween<double>(begin: 18, end: 0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
-    );
-    _iconOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _iconScale = Tween<double>(
+      begin: 0.72,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    _iconTranslateY = Tween<double>(
+      begin: 18,
+      end: 0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
+    _iconOpacity = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     _titleOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -100,20 +104,12 @@ class _SplashViewState extends State<SplashView>
   }
 
   void _navigateHome() {
+    if (widget.onDone != null) {
+      widget.onDone?.call();
+      return;
+    }
     Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const HomeView(),
-        transitionsBuilder: (_, anim, __, child) {
-          return FadeTransition(
-            opacity: anim,
-            child: ScaleTransition(
-              scale: Tween<double>(begin: 1.0, end: 1.03).animate(anim),
-              child: child,
-            ),
-          );
-        },
-        transitionDuration: const Duration(milliseconds: 350),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const HomeView()),
     );
   }
 
@@ -271,11 +267,13 @@ class _SplashViewState extends State<SplashView>
                           children: List.generate(3, (i) {
                             return AnimatedBuilder(
                               animation: _controller,
-                              builder: (_, __) {
+                              builder: (_, _) {
                                 final delay = i * 0.15;
                                 final progress =
-                                    ((_controller.value - delay) % 1.0)
-                                        .clamp(0.0, 1.0);
+                                    ((_controller.value - delay) % 1.0).clamp(
+                                      0.0,
+                                      1.0,
+                                    );
                                 return Container(
                                   margin: const EdgeInsets.symmetric(
                                     horizontal: 4,
@@ -283,9 +281,9 @@ class _SplashViewState extends State<SplashView>
                                   width: 8,
                                   height: 8,
                                   decoration: BoxDecoration(
-                                    color:
-                                        const Color(0xFF007AFF)
-                                            .withValues(alpha: progress),
+                                    color: const Color(
+                                      0xFF007AFF,
+                                    ).withValues(alpha: progress),
                                     shape: BoxShape.circle,
                                   ),
                                 );
@@ -340,10 +338,7 @@ class _MapGridPainter extends CustomPainter {
   final double pulseScale;
   final Color pulseColor;
 
-  _MapGridPainter({
-    required this.pulseScale,
-    required this.pulseColor,
-  });
+  _MapGridPainter({required this.pulseScale, required this.pulseColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -355,11 +350,7 @@ class _MapGridPainter extends CustomPainter {
     // Horizontal perspective lines converging toward center-top
     for (int i = 0; i <= 6; i++) {
       final y = size.height * (0.1 + i * 0.14);
-      canvas.drawLine(
-        Offset(0, y),
-        Offset(size.width, y * 0.85),
-        gridPaint,
-      );
+      canvas.drawLine(Offset(0, y), Offset(size.width, y * 0.85), gridPaint);
     }
 
     // Vertical perspective lines
@@ -379,11 +370,7 @@ class _MapGridPainter extends CustomPainter {
 
     final centerX = size.width * 0.5;
     final centerY = size.height * 0.55;
-    canvas.drawCircle(
-      Offset(centerX, centerY),
-      6 * pulseScale,
-      pulsePaint,
-    );
+    canvas.drawCircle(Offset(centerX, centerY), 6 * pulseScale, pulsePaint);
 
     // Outer ripple
     canvas.drawCircle(

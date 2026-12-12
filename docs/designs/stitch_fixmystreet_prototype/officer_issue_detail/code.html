@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Officer Issue Detail — FixMyStreet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#137547',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#C1FFD4',
+        'on-primary-container': '#002110',
+        'header-navy': '#0B2C4A',
+        'on-header-navy': '#FFFFFF',
+        'secondary': '#456081',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAF1FF',
+        'on-secondary-container': '#001D36',
+        'cta-orange': '#FF6B35',
+        'on-cta-orange': '#0B2C4A',
+        'cta-orange-container': '#FFEDE8',
+        'on-cta-orange-container': '#390C00',
+        'whatsapp': '#25D366',
+        'on-whatsapp': '#002109',
+        'whatsapp-container': '#C5FFC9',
+        'on-whatsapp-container': '#002109',
+        'background': '#F6F8F7',
+        'on-background': '#181D19',
+        'surface': '#F6F8F7',
+        'on-surface': '#181D19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#181D19',
+        'surface-container-low': '#F1F5EE',
+        'surface-container': '#EBEFE8',
+        'surface-container-high': '#E5E9E3',
+        'surface-variant': '#DAE5DA',
+        'on-surface-variant': '#3F4941',
+        'outline': '#6F7A70',
+        'outline-variant': '#BEC9BF',
+        'severity-critical': '#E53935',
+        'on-severity-critical': '#101010',
+        'severity-critical-container': '#FFDAD6',
+        'on-severity-critical-container': '#690006',
+        'severity-high': '#FB8C00',
+        'on-severity-high': '#2E1500',
+        'severity-high-container': '#FFEDE2',
+        'on-severity-high-container': '#4C2700',
+        'severity-medium': '#F5C400',
+        'on-severity-medium': '#241A00',
+        'severity-medium-container': '#FFEFCD',
+        'on-severity-medium-container': '#3D2F00',
+        'severity-low': '#43A047',
+        'on-severity-low': '#002204',
+        'severity-low-container': '#C8FFC0',
+        'on-severity-low-container': '#00390A',
+        'error': '#BB171C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#690006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Officer Header -->
+    <header class="sticky top-0 z-30 bg-header-navy text-on-header-navy px-page-margin py-gutter-md shadow-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../officer-dashboard/OfficerDashboard.html" class="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-sm rounded-full hover:bg-surface-card/15 text-on-header-navy">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+          <span class="font-body text-label-md" data-design-text-token="label-md">Queue</span>
+        </a>
+        <h1 class="font-headline text-title-lg text-on-header-navy tabular-nums" data-design-text-token="title-lg">FMS-2841</h1>
+      </div>
+      <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-severity-critical text-on-severity-critical font-headline text-label-sm" data-design-text-token="label-sm">SLA BREACH</span>
+    </header>
+
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Issue Summary + Citizen Info -->
+      <article class="bg-surface-card rounded-md p-gutter-lg shadow-sm border border-outline-variant/50 flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-headline-md text-header-navy" data-design-text-token="headline-md">Deep pothole</h2>
+          <span class="inline-flex items-center gap-1 px-gutter-md py-0.5 rounded-full bg-severity-critical-container text-on-severity-critical-container font-headline text-label-sm tabular-nums" data-design-text-token="label-sm">Critical • 92</span>
+        </div>
+        <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Connaught Place, New Delhi • waiting 52 hrs</p>
+        <div class="p-gutter-sm rounded-sm bg-surface-container-low flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSu9HCDki_IdHzPQ3HK2KK_1T4BarQFRMvSQ8WSBmhQ0rTG5UuoIu1h6zdwoJvmhBvOG2TeXShSjtXIit9KvynQHlF3GWfZiFZ4pGbOl_HonqF5qaHfOu8WteENLnLja0kt8bDC5lCvFgDMhCR5MiYgIBPKNU_rhBeYrxvRwSbsomXXrNRD6VRezhiv__gq_gJFVmQoFoXy-k6rXwZF_4HlmgcgEMn4BL3AZjwSXIrjCJTgyLIOA" alt="Rahul Sharma" class="w-9 h-9 rounded-full object-cover">
+            <div class="flex flex-col">
+              <span class="font-headline text-label-md text-on-surface" data-design-text-token="label-md">Rahul Sharma</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">12 citizen confirmations</span>
+            </div>
+          </div>
+          <span id="ticket-status-pill" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-severity-medium-container text-on-severity-medium-container font-body text-label-sm" data-design-text-token="label-sm">In Progress</span>
+        </div>
+      </article>
+
+      <!-- Before / After Photo Proof -->
+      <section class="bg-surface-card rounded-md p-gutter-lg shadow-sm border border-outline-variant/50 flex flex-col gap-gutter-md">
+        <h3 class="font-headline text-title-md text-header-navy" data-design-text-token="title-md">Before &amp; After Resolution Proof</h3>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrASdKFEpTk26e1WRBQbuKk1jpkAzktLvChCoOTR6XkV0SMB1kC0vpeFKDZPxGdUOvgFX2sQd7y_BnaIsoYabkToBKshoSTLwOooSi1Fm1LTXOQFxtAv0SnceXlvibLKY00Kjd9ejfGni5N_FRo84ebi8pk-PtMj2gxbYADP7E-Kn8PxBQGxj3mPr62N9ysJmYXOfFk2S8OODsgaIhyTddWFZlbFa90jMIIvNSYrV1j5Spy9Qg" alt="Before repair: Deep pothole" class="w-full h-28 rounded-sm object-cover border border-outline-variant/40">
+            <span class="font-body text-label-sm text-on-surface-variant text-center" data-design-text-token="label-sm">Before (Citizen)</span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <div id="after-placeholder" class="w-full h-28 rounded-sm bg-surface-container border-2 border-dashed border-outline-variant flex flex-col items-center justify-center text-on-surface-variant gap-1">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add_a_photo</span>
+              <span class="font-body text-label-sm" data-design-text-token="label-sm">After Photo</span>
+            </div>
+            <img id="after-photo" src="https://lh3.googleusercontent.com/aida/ALJJyrABkQ1g5u4VmeR94hKiwuA5l_O_BkMKsk7npYGGwo4NxdkkamaAMvDsKhf8V2DRBEMZMrxB2a_gVBAZYl5JEB26aOmb54BHmSNL494vFwDVU75MYWY_xYm3LwNjUF_zxOCJP1SVP5a23z61g8OKMswQieXn3XXy3XihFkxY7RZ383Jm36DWvN9i9j3AA4-TUooeShgUmFp_Ztd01BwMLXbG5j-bLvnBq3RuXQGaxky4_z6I5XAhHQ" alt="After repair: Smooth paved road" class="hidden w-full h-28 rounded-sm object-cover border border-primary">
+            <span class="font-body text-label-sm text-on-surface-variant text-center" data-design-text-token="label-sm">After (Officer)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stacked Officer Action Buttons -->
+      <section class="flex flex-col gap-gutter-md">
+        <button type="button" onclick="this.querySelector(&#39;span:last-child&#39;).textContent=&#39;Assigned to Crew #4 ✓&#39;" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg py-gutter-sm rounded-md bg-surface-card text-header-navy border border-outline-variant shadow-sm hover:bg-surface-container-low transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">assignment_ind</span>
+          <span class="font-headline text-label-lg" data-design-text-token="label-lg">Assign to Crew</span>
+        </button>
+
+        <button type="button" onclick="this.querySelector(&#39;span:last-child&#39;).textContent=&#39;Marked In Progress ✓&#39;" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg py-gutter-sm rounded-md bg-surface-card text-header-navy border border-outline-variant shadow-sm hover:bg-surface-container-low transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px] text-severity-high" aria-hidden="true">engineering</span>
+          <span class="font-headline text-label-lg" data-design-text-token="label-lg">Mark In Progress</span>
+        </button>
+
+        <button id="upload-proof-btn" type="button" onclick="uploadResolutionPhoto()" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-lg py-gutter-sm rounded-md bg-cta-orange text-on-cta-orange shadow-md hover:opacity-95 active:scale-[0.98] transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_camera</span>
+          <span class="font-headline text-label-lg" data-design-text-token="label-lg">Upload Resolution Photo</span>
+        </button>
+
+        <button id="mark-resolved-btn" type="button" disabled onclick="markResolved()" data-component-id="button-primary-disabled" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[56px] px-gutter-xl py-gutter-md rounded-md bg-surface-container-high text-on-surface-variant border border-outline-variant cursor-not-allowed transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span>
+          <span class="font-headline text-title-md" data-design-text-token="title-md">Mark Resolved</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation (Officer Shell) -->
+    <nav aria-label="Officer navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline-variant/60 px-gutter-xs py-gutter-xs shadow-lg">
+      <div class="grid grid-cols-4 items-center">
+        <a href="../officer-dashboard/OfficerDashboard.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-on-surface-variant hover:text-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Dashboard</span>
+        </a>
+        <a href="../map-view/MapView.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-on-surface-variant hover:text-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Map</span>
+        </a>
+        <a href="../officer-dashboard/OfficerDashboard.html#queue" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">list_alt</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Queue</span>
+        </a>
+        <a href="../profile-leaderboard/ProfileLeaderboard.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-on-surface-variant hover:text-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    function uploadResolutionPhoto() {
+      document.getElementById('after-placeholder').classList.add('hidden');
+      document.getElementById('after-photo').classList.remove('hidden');
+      const uploadBtn = document.getElementById('upload-proof-btn');
+      uploadBtn.querySelector('span:last-child').textContent = 'Resolution Photo Uploaded ✓';
+      const resolvedBtn = document.getElementById('mark-resolved-btn');
+      resolvedBtn.disabled = false;
+      resolvedBtn.className = 'w-full inline-flex items-center justify-center gap-gutter-sm min-h-[56px] px-gutter-xl py-gutter-md rounded-md bg-primary text-on-primary shadow-md hover:opacity-95 active:scale-[0.98] transition duration-state-change ease-state-change';
+    }
+    function markResolved() {
+      const resolvedBtn = document.getElementById('mark-resolved-btn');
+      resolvedBtn.querySelector('span:last-child').textContent = 'Ticket FMS-2841 Resolved ✓';
+      const pill = document.getElementById('ticket-status-pill');
+      pill.textContent = 'Resolved';
+      pill.className = 'inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-severity-low-container text-on-severity-low-container font-body text-label-sm';
+    }
+  </script>
+
+
+</body></html>

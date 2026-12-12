@@ -11,10 +11,14 @@ class AppBottomNav extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.l10n,
+    this.showOfficerTab = false,
+    this.onOfficerTap,
   });
   final int currentIndex;
   final ValueChanged<int> onTap;
   final AppLocalizations? l10n;
+  final bool showOfficerTab;
+  final VoidCallback? onOfficerTap;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +73,15 @@ class AppBottomNav extends StatelessWidget {
                 currentIndex: currentIndex,
                 onTap: onTap,
               ),
+              if (showOfficerTab)
+                _NavItem(
+                  icon: Icons.admin_panel_settings_outlined,
+                  activeIcon: Icons.admin_panel_settings,
+                  label: l10n?.s('officer_dashboard') ?? 'Officer',
+                  index: 5,
+                  currentIndex: -1,
+                  onTap: (_) => onOfficerTap?.call(),
+                ),
             ],
           ),
         ),

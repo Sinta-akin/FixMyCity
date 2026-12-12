@@ -68,3 +68,12 @@ GoogleService-Info.plist
 .widget_preview/
 # Large binary docs (keep local)
 fixmystreet_PRD.pdf
+
+# Phase 2
+functions/node_modules/
+functions/lib/
+test/rules/node_modules/
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+*.env.json

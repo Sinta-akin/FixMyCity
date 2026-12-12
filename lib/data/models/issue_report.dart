@@ -3,7 +3,8 @@
 
 import 'package:flutter/material.dart';
 import 'base_model.dart';
-import 'ward_info.dart';
+import 'ward.dart';
+import 'location.dart';
 
 enum IssueCategory {
   roadFootpath,
@@ -15,44 +16,44 @@ enum IssueCategory {
   other;
 
   String get labelEn => switch (this) {
-        roadFootpath => 'Road & Footpath',
-        waste => 'Waste Management',
-        drainage => 'Drainage & Waterlogging',
-        water => 'Drinking Water',
-        electricity => 'Streetlight & Electricity',
-        safetyParks => 'Public Safety & Parks',
-        other => 'Other',
-      };
+    roadFootpath => 'Road & Footpath',
+    waste => 'Waste Management',
+    drainage => 'Drainage & Waterlogging',
+    water => 'Drinking Water',
+    electricity => 'Streetlight & Electricity',
+    safetyParks => 'Public Safety & Parks',
+    other => 'Other',
+  };
 
   String get labelNe => switch (this) {
-        roadFootpath => 'सडक तथा पेटी',
-        waste => 'फोहोर व्यवस्थापन',
-        drainage => 'ढल तथा पानी जम्ने',
-        water => 'खानेपानी',
-        electricity => 'सडक बत्ती तथा विद्युत',
-        safetyParks => 'सार्वजनिक सुरक्षा तथा पार्क',
-        other => 'अन्य',
-      };
+    roadFootpath => 'सडक तथा पेटी',
+    waste => 'फोहोर व्यवस्थापन',
+    drainage => 'ढल तथा पानी जम्ने',
+    water => 'खानेपानी',
+    electricity => 'सडक बत्ती तथा विद्युत',
+    safetyParks => 'सार्वजनिक सुरक्षा तथा पार्क',
+    other => 'अन्य',
+  };
 
   int get baseSeverityScore => switch (this) {
-        roadFootpath => 80,
-        water => 75,
-        drainage => 70,
-        electricity => 65,
-        waste => 60,
-        safetyParks => 55,
-        other => 40,
-      };
+    roadFootpath => 80,
+    water => 75,
+    drainage => 70,
+    electricity => 65,
+    waste => 60,
+    safetyParks => 55,
+    other => 40,
+  };
 
   String get assetName => switch (this) {
-        roadFootpath => 'assets/images/pothole.png',
-        waste => 'assets/images/garbage.png',
-        water => 'assets/images/water.png',
-        electricity => 'assets/images/streetlight.png',
-        drainage => 'assets/images/placeholder.png',
-        safetyParks => 'assets/images/placeholder.png',
-        other => 'assets/images/placeholder.png',
-      };
+    roadFootpath => 'assets/images/pothole.png',
+    waste => 'assets/images/garbage.png',
+    water => 'assets/images/water.png',
+    electricity => 'assets/images/streetlight.png',
+    drainage => 'assets/images/placeholder.png',
+    safetyParks => 'assets/images/placeholder.png',
+    other => 'assets/images/placeholder.png',
+  };
 }
 
 enum ReportStatus {
@@ -63,20 +64,20 @@ enum ReportStatus {
   resolved;
 
   String get labelEn => switch (this) {
-        submitted => 'Submitted',
-        verified => 'Verified',
-        assigned => 'Assigned',
-        inProgress => 'In Progress',
-        resolved => 'Resolved',
-      };
+    submitted => 'Submitted',
+    verified => 'Verified',
+    assigned => 'Assigned',
+    inProgress => 'In Progress',
+    resolved => 'Resolved',
+  };
 
   String get labelNe => switch (this) {
-        submitted => 'बुझाइएको',
-        verified => 'प्रमाणित',
-        assigned => 'नियुक्त',
-        inProgress => 'कार्यरत',
-        resolved => 'समाधान भएको',
-      };
+    submitted => 'बुझाइएको',
+    verified => 'प्रमाणित',
+    assigned => 'नियुक्त',
+    inProgress => 'कार्यरत',
+    resolved => 'समाधान भएको',
+  };
 }
 
 enum SeverityLevel {
@@ -86,25 +87,25 @@ enum SeverityLevel {
   low;
 
   String get labelEn => switch (this) {
-        critical => 'Critical',
-        high => 'High',
-        medium => 'Medium',
-        low => 'Low',
-      };
+    critical => 'Critical',
+    high => 'High',
+    medium => 'Medium',
+    low => 'Low',
+  };
 
   String get labelNe => switch (this) {
-        critical => 'गम्भीर',
-        high => 'उच्च',
-        medium => 'मध्यम',
-        low => 'कम',
-      };
+    critical => 'गम्भीर',
+    high => 'उच्च',
+    medium => 'मध्यम',
+    low => 'कम',
+  };
 
   Color get colorEn => switch (this) {
-        critical => const Color(0xFFFF3B30),
-        high => const Color(0xFFFF9F0A),
-        medium => const Color(0xFFFFCC00),
-        low => const Color(0xFF34C759),
-      };
+    critical => const Color(0xFFFF3B30),
+    high => const Color(0xFFFF9F0A),
+    medium => const Color(0xFFFFCC00),
+    low => const Color(0xFF34C759),
+  };
 }
 
 class IssueReport with BaseModel<IssueReport> {
@@ -146,6 +147,13 @@ class IssueReport with BaseModel<IssueReport> {
       score += 15;
     }
     score += (confirmations * 5).clamp(0, 20);
+    // Waiting-time component (deterministic rules engine, not AI):
+    // unresolved issues gain urgency with age.
+    if (status != ReportStatus.resolved) {
+      final hours = DateTime.now().difference(createdAt).inHours;
+      if (hours >= 72) score += 10;
+      if (hours >= 48) score += 5;
+    }
     severityScore = score.clamp(0, 100);
     severityLevel = SeverityLevel.values.firstWhere(
       (l) => score >= _thresholdFor(l),
@@ -155,11 +163,11 @@ class IssueReport with BaseModel<IssueReport> {
   }
 
   int _thresholdFor(SeverityLevel l) => switch (l) {
-        SeverityLevel.critical => 80,
-        SeverityLevel.high => 60,
-        SeverityLevel.medium => 40,
-        SeverityLevel.low => 0,
-      };
+    SeverityLevel.critical => 80,
+    SeverityLevel.high => 60,
+    SeverityLevel.medium => 40,
+    SeverityLevel.low => 0,
+  };
 
   static bool canTransition(
     ReportStatus from,

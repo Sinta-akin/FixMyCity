@@ -30,7 +30,9 @@ class MapViewModel extends BaseViewModel {
       list = list.where((i) => i.category == _categoryFilter).toList();
     }
     if (_showCriticalOnly) {
-      list = list.where((i) => i.severityLevel == SeverityLevel.critical).toList();
+      list = list
+          .where((i) => i.severityLevel == SeverityLevel.critical)
+          .toList();
     }
     if (!_showResolved) {
       list = list.where((i) => i.status != ReportStatus.resolved).toList();

@@ -33,11 +33,36 @@ class StatusTimeline extends StatelessWidget {
 
   List<_TimelineStep> _buildSteps(IssueReport r, AppLocalizations l) {
     return [
-      _TimelineStep(ReportStatus.submitted, l.s('status_submitted'), r.createdAt, done: true),
-      _TimelineStep(ReportStatus.verified, l.s('status_verified'), r.createdAt, done: r.status.index >= ReportStatus.verified.index),
-      _TimelineStep(ReportStatus.assigned, l.s('status_assigned'), r.createdAt, done: r.status.index >= ReportStatus.assigned.index),
-      _TimelineStep(ReportStatus.inProgress, l.s('status_in_progress'), r.updatedAt ?? r.createdAt, done: r.status.index >= ReportStatus.inProgress.index),
-      _TimelineStep(ReportStatus.resolved, l.s('status_resolved'), r.updatedAt, done: r.status == ReportStatus.resolved),
+      _TimelineStep(
+        ReportStatus.submitted,
+        l.s('status_submitted'),
+        r.createdAt,
+        done: true,
+      ),
+      _TimelineStep(
+        ReportStatus.verified,
+        l.s('status_verified'),
+        r.createdAt,
+        done: r.status.index >= ReportStatus.verified.index,
+      ),
+      _TimelineStep(
+        ReportStatus.assigned,
+        l.s('status_assigned'),
+        r.createdAt,
+        done: r.status.index >= ReportStatus.assigned.index,
+      ),
+      _TimelineStep(
+        ReportStatus.inProgress,
+        l.s('status_in_progress'),
+        r.updatedAt ?? r.createdAt,
+        done: r.status.index >= ReportStatus.inProgress.index,
+      ),
+      _TimelineStep(
+        ReportStatus.resolved,
+        l.s('status_resolved'),
+        r.updatedAt,
+        done: r.status == ReportStatus.resolved,
+      ),
     ];
   }
 }
@@ -95,7 +120,9 @@ class _TimelineItem extends StatelessWidget {
                 Container(
                   width: 2,
                   height: 40,
-                  color: done || current ? activeColor : const Color(0xFFF2F2F7),
+                  color: done || current
+                      ? activeColor
+                      : const Color(0xFFF2F2F7),
                 ),
             ],
           ),
@@ -149,12 +176,12 @@ class _TimelineItem extends StatelessWidget {
   }
 
   IconData _iconFor(ReportStatus s) => switch (s) {
-        ReportStatus.submitted => Icons.send,
-        ReportStatus.verified => Icons.verified,
-        ReportStatus.assigned => Icons.assignment_ind,
-        ReportStatus.inProgress => Icons.engineering,
-        ReportStatus.resolved => Icons.check_circle,
-      };
+    ReportStatus.submitted => Icons.send,
+    ReportStatus.verified => Icons.verified,
+    ReportStatus.assigned => Icons.assignment_ind,
+    ReportStatus.inProgress => Icons.engineering,
+    ReportStatus.resolved => Icons.check_circle,
+  };
 
   String _formatTime(DateTime dt) {
     final h = dt.hour.toString().padLeft(2, '0');

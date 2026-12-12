@@ -21,7 +21,9 @@ class BadgeItem extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: earned ? badge.iconColor.withValues(alpha: 0.15) : const Color(0xFFF2F2F7),
+              color: earned
+                  ? badge.iconColor.withValues(alpha: 0.15)
+                  : const Color(0xFFF2F2F7),
               shape: BoxShape.circle,
               border: Border.all(
                 color: earned ? badge.iconColor : const Color(0xFFE5E5EA),

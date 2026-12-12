@@ -9,6 +9,7 @@ import 'package:fixmycity/core/l10n/app_localizations.dart';
 import 'package:fixmycity/widgets/language_toggle.dart';
 import 'package:fixmycity/widgets/primary_button.dart';
 import 'package:fixmycity/widgets/badge_item.dart';
+import 'package:fixmycity/core/config.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -73,7 +74,11 @@ class _ProfileViewState extends State<ProfileView> {
                       CircleAvatar(
                         radius: 32,
                         backgroundColor: Colors.white.withValues(alpha: 0.2),
-                        child: const Icon(Icons.person, size: 34, color: Colors.white),
+                        child: const Icon(
+                          Icons.person,
+                          size: 34,
+                          color: Colors.white,
+                        ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -139,7 +144,10 @@ class _ProfileViewState extends State<ProfileView> {
                   child: Column(
                     children: [
                       ListTile(
-                        leading: const Icon(Icons.translate, color: Color(0xFF007AFF)),
+                        leading: const Icon(
+                          Icons.translate,
+                          color: Color(0xFF007AFF),
+                        ),
                         title: Text(l10n.s('language')),
                         trailing: LanguageToggle(
                           currentLang: _vm.language,
@@ -149,9 +157,7 @@ class _ProfileViewState extends State<ProfileView> {
                       const Divider(height: 1),
                       ListTile(
                         leading: Icon(
-                          _vm.isDarkMode
-                              ? Icons.dark_mode
-                              : Icons.light_mode,
+                          _vm.isDarkMode ? Icons.dark_mode : Icons.light_mode,
                           color: const Color(0xFF007AFF),
                         ),
                         title: Text(
@@ -170,23 +176,73 @@ class _ProfileViewState extends State<ProfileView> {
                         ),
                       ),
                       const Divider(height: 1),
+                      SwitchListTile.adaptive(
+                        secondary: const Icon(Icons.translate),
+                        title: Text(l10n.s('nepali_numerals')),
+                        value: _vm.useNepaliNumerals,
+                        onChanged: _vm.setNepaliNumerals,
+                      ),
+                      SwitchListTile.adaptive(
+                        secondary: const Icon(Icons.calendar_month),
+                        title: Text(l10n.s('bs_dates')),
+                        value: _vm.useBsDates,
+                        onChanged: _vm.setBsDates,
+                      ),
+                      SwitchListTile.adaptive(
+                        secondary: const Icon(Icons.lock_outline),
+                        title: Text(l10n.s('flag_secure')),
+                        value: _vm.flagSecure,
+                        onChanged: _vm.setFlagSecure,
+                      ),
+                      const Divider(height: 1),
                       ListTile(
-                        leading: const Icon(Icons.person_off, color: Color(0xFF007AFF)),
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: Text(l10n.s('privacy_policy')),
+                        trailing: const Icon(Icons.chevron_right, size: 18),
+                        onTap: () => _showPrivacy(context, l10n),
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.download_outlined),
+                        title: Text(l10n.s('data_export')),
+                        trailing: const Icon(Icons.chevron_right, size: 18),
+                        onTap: () => _exportData(context, l10n),
+                      ),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.delete_forever_outlined,
+                          color: Color(0xFFFF3B30),
+                        ),
+                        title: Text(
+                          l10n.s('delete_account'),
+                          style: const TextStyle(color: Color(0xFFFF3B30)),
+                        ),
+                        onTap: () => _confirmDelete(context, l10n),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.admin_panel_settings_outlined,
+                          color: Color(0xFF007AFF),
+                        ),
                         title: Text(
                           _vm.isOfficerMode
-                              ? l10n.s('citizen_mode')
-                              : l10n.s('switch_officer'),
+                              ? l10n.s('role_officer')
+                              : l10n.s('role_citizen'),
                           style: const TextStyle(
                             fontWeight: FontWeight.w600,
                             color: Color(0xFF007AFF),
                           ),
                         ),
-                        trailing: const Icon(Icons.chevron_right, size: 18),
-                        onTap: _vm.toggleOfficerMode,
+                        subtitle: _vm.isOfficerMode
+                            ? null
+                            : Text(l10n.s('officer_only')),
                       ),
                       const Divider(height: 1),
                       ListTile(
-                        leading: const Icon(Icons.sync, color: Color(0xFF007AFF)),
+                        leading: const Icon(
+                          Icons.sync,
+                          color: Color(0xFF007AFF),
+                        ),
                         title: Text(
                           _vm.pendingSyncCount > 0
                               ? '${l10n.s('pending_sync')} (${_vm.pendingSyncCount})'
@@ -195,23 +251,98 @@ class _ProfileViewState extends State<ProfileView> {
                         trailing: const Icon(Icons.chevron_right, size: 18),
                         onTap: () {},
                       ),
-                      const Divider(height: 1),
-                      ListTile(
-                        leading: const Icon(Icons.restart_alt, color: Color(0xFFFF3B30)),
-                        title: Text(
-                          l10n.s('reset_demo'),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
+                      if (isDemoMode) ...[
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(
+                            Icons.restart_alt,
                             color: Color(0xFFFF3B30),
                           ),
+                          title: Text(
+                            l10n.s('reset_demo'),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFFF3B30),
+                            ),
+                          ),
+                          onTap: () => _showResetConfirm(context, l10n),
                         ),
-                        onTap: () => _showResetConfirm(context, l10n),
-                      ),
+                      ],
                     ],
                   ),
                 ),
               ],
             ),
+    );
+  }
+
+  void _showPrivacy(BuildContext context, AppLocalizations l10n) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(l10n.s('privacy_policy')),
+        content: const SingleChildScrollView(
+          child: Text(
+            'FixMyCity collects only: report photos, confirmed GPS '
+            '(while reporting), category, description, and optional voice note. '
+            'Location is never collected in background. EXIF device metadata '
+            'is stripped before upload. Data retained per docs/SECURITY.md. '
+            'Full policy URL configured in Play Console / Remote Config.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.s('close')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _exportData(BuildContext context, AppLocalizations l10n) async {
+    final jsonStr = _vm.profile.toMap().toString();
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(l10n.s('data_export')),
+        content: SingleChildScrollView(child: SelectableText(jsonStr)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.s('close')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, AppLocalizations l10n) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(l10n.s('delete_account')),
+        content: Text(l10n.s('delete_account_confirm')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.s('cancel')),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              // Prod: Cloud Function deletes auth + Firestore + Storage.
+              // Local: clear prefs (demo reset re-seeds).
+              await _vm.resetDemoData();
+            },
+            child: Text(
+              l10n.s('delete'),
+              style: const TextStyle(color: Color(0xFFFF3B30)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

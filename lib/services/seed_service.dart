@@ -1,120 +1,37 @@
-// FixMyStreet — Seed Service (Nepal / Kathmandu)
-// ponytail: seed demo data for dev/testing
+import 'dart:convert';
+import 'package:flutter/services.dart';
+import '../data/models/ward.dart';
 
-import 'package:fixmycity/data/models/issue_report.dart';
-import 'package:fixmycity/data/models/ward_info.dart';
+/// Service to seed and load ward data
+class SeedService {
+  static const String _wardDataPath = 'assets/data/kathmandu_wards.json';
 
-final demoWard = Ward(
-  wardNumber: 12,
-  name: 'Kathmandu Ward 12',
-  province: 'Bagmati',
-  district: 'Kathmandu',
-  municipality: 'Kathmandu Metropolitan City',
-  municipalityType: MunicipalityType.metropolitan,
-  typicalIssues: [
-    'pothole',
-    'garbage',
-    'drainage',
-    'streetlight',
-  ],
-);
+  /// Load ward data from assets
+  Future<List<Ward>> loadWards() async {
+    final String jsonString = await rootBundle.loadString(_wardDataPath);
+    final List<dynamic> jsonList = json.decode(jsonString);
+    return jsonList.map((json) => Ward.fromJson(json)).toList();
+  }
 
-List<IssueReport> demoIssues = [
-  IssueReport(
-    ticketId: 'FMS-2841',
-    category: IssueCategory.roadFootpath,
-    location: Location(
-      latitude: 27.7145,
-      longitude: 85.3205,
-      address: 'Durbar Marg, Kathmandu',
-      landmark: 'Near Bhatbhateni Supermarket',
-    ),
-    description: 'Deep pothole near Durbar Marg, dangerous for two-wheelers',
-    status: ReportStatus.inProgress,
-    severityLevel: SeverityLevel.critical,
-    severityScore: 92,
-    confirmations: 12,
-    photoPath: IssueCategory.roadFootpath.assetName,
-    createdAt: DateTime.now().subtract(const Duration(hours: 3)),
-    updatedAt: DateTime.now().subtract(const Duration(hours: 1)),
-    ward: demoWard,
-  ),
-  IssueReport(
-    ticketId: 'FMS-2837',
-    category: IssueCategory.waste,
-    location: Location(
-      latitude: 27.7100,
-      longitude: 85.3250,
-      address: 'New Road, Kathmandu',
-      landmark: 'Near Kantipur Chowk',
-    ),
-    description: 'Garbage pile uncollected for 3 days',
-    status: ReportStatus.assigned,
-    severityLevel: SeverityLevel.high,
-    severityScore: 78,
-    confirmations: 5,
-    photoPath: IssueCategory.waste.assetName,
-    createdAt: DateTime.now().subtract(const Duration(hours: 14)),
-    updatedAt: DateTime.now().subtract(const Duration(hours: 12)),
-    ward: demoWard,
-  ),
-  IssueReport(
-    ticketId: 'FMS-2832',
-    category: IssueCategory.drainage,
-    location: Location(
-      latitude: 27.7080,
-      longitude: 85.3220,
-      address: 'Putalisadak, Kathmandu',
-      landmark: 'Near Putalisadak Chowk',
-    ),
-    description: 'Overflowing drain causing waterlogging',
-    status: ReportStatus.submitted,
-    severityLevel: SeverityLevel.critical,
-    severityScore: 88,
-    confirmations: 8,
-    photoPath: IssueCategory.drainage.assetName,
-    createdAt: DateTime.now().subtract(const Duration(hours: 49)),
-    updatedAt: DateTime.now().subtract(const Duration(hours: 49)),
-    ward: demoWard,
-  ),
-  IssueReport(
-    ticketId: 'FMS-2819',
-    category: IssueCategory.electricity,
-    location: Location(
-      latitude: 27.7120,
-      longitude: 85.3180,
-      address: 'Bagbazar, Kathmandu',
-      landmark: 'Near Bagbazar Park',
-    ),
-    description: 'Broken streetlight near Bagbazar Park',
-    status: ReportStatus.assigned,
-    severityLevel: SeverityLevel.medium,
-    severityScore: 62,
-    confirmations: 3,
-    photoPath: IssueCategory.electricity.assetName,
-    createdAt: DateTime.now().subtract(const Duration(days: 1)),
-    updatedAt: DateTime.now().subtract(const Duration(hours: 20)),
-    ward: demoWard,
-  ),
-  IssueReport(
-    ticketId: 'FMS-2790',
-    category: IssueCategory.roadFootpath,
-    location: Location(
-      latitude: 27.7050,
-      longitude: 85.3150,
-      address: 'Thamel, Kathmandu',
-      landmark: 'Near Thamel Chowk',
-    ),
-    description: 'Damaged footpath near Thamel',
-    status: ReportStatus.resolved,
-    severityLevel: SeverityLevel.high,
-    severityScore: 70,
-    confirmations: 4,
-    photoPath: IssueCategory.roadFootpath.assetName,
-    resolutionPhotoPath: IssueCategory.roadFootpath.assetName,
-    createdAt: DateTime.now().subtract(const Duration(days: 2)),
-    updatedAt: DateTime.now().subtract(const Duration(days: 1)),
-    syncedAt: DateTime.now().subtract(const Duration(days: 1)),
-    ward: demoWard,
-  ),
-];
+  /// Get ward by ward number
+  Future<Ward?> getWardByNumber(int wardNumber) async {
+    final wards = await loadWards();
+    try {
+      return wards.firstWhere((ward) => ward.wardNumber == wardNumber);
+    } on StateError {
+      return null;
+    }
+  }
+
+  /// Get wards by district
+  Future<List<Ward>> getWardsByDistrict(String district) async {
+    final wards = await loadWards();
+    return wards.where((ward) => ward.district == district).toList();
+  }
+
+  /// Get wards by municipality
+  Future<List<Ward>> getWardsByMunicipality(String municipality) async {
+    final wards = await loadWards();
+    return wards.where((ward) => ward.municipality == municipality).toList();
+  }
+}

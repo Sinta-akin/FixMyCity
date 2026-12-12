@@ -1,0 +1,7 @@
+title = "FixMyCity gitleaks"
+[extend]
+useDefault = true
+[allowlist]
+description = "Env example placeholders"
+paths = [".env.example"]
+regexes = ["(?i)your[-_].*", "xxx+"]

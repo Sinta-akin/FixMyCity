@@ -28,7 +28,8 @@ class SeverityService {
   SeverityLevel computeSeverity(IssueReport report) {
     final score = computeScore(
       category: report.category,
-      hasLandmark: report.location.landmark != null &&
+      hasLandmark:
+          report.location.landmark != null &&
           report.location.landmark!.isNotEmpty,
       confirmations: report.confirmations,
       hasPhoto: report.photoPath != null,

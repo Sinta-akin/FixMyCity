@@ -64,13 +64,14 @@ class FeedViewModel extends BaseViewModel {
 
   List<IssueReport> get criticalNearby {
     return _issues
-        .where((i) =>
-            i.severityLevel == SeverityLevel.critical &&
-            i.status != ReportStatus.resolved)
+        .where(
+          (i) =>
+              i.severityLevel == SeverityLevel.critical &&
+              i.status != ReportStatus.resolved,
+        )
         .take(3)
         .toList();
   }
-
 
   Future<void> load() async {
     await runAsync(() async {

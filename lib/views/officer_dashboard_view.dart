@@ -7,6 +7,7 @@ import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
 import 'package:fixmycity/widgets/issue_card.dart';
 import 'package:fixmycity/widgets/empty_state.dart';
+import 'package:go_router/go_router.dart';
 
 class OfficerDashboardView extends StatefulWidget {
   const OfficerDashboardView({super.key});
@@ -21,9 +22,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
   @override
   void initState() {
     super.initState();
-    _vm = OfficerDashboardViewModel(
-      AppDI.instance.issueRepository,
-    );
+    _vm = OfficerDashboardViewModel(AppDI.instance.issueRepository);
     _vm.addListener(() => setState(() {}));
     _vm.load();
   }
@@ -162,7 +161,10 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
               )
             else
               ..._vm.prioritizedIssues.map(
-                (r) => IssueCard(report: r, onTap: () {}),
+                (r) => IssueCard(
+                  report: r,
+                  onTap: () => context.push('/issue/${r.ticketId}'),
+                ),
               ),
           ],
         ),

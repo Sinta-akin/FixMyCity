@@ -21,7 +21,9 @@ class PrimaryButton extends StatelessWidget {
     final button = ElevatedButton(
       onPressed: enabled ? onPressed : null,
       style: ElevatedButton.styleFrom(
-        backgroundColor: enabled ? const Color(0xFF007AFF) : const Color(0xFFD1D1D6),
+        backgroundColor: enabled
+            ? const Color(0xFF007AFF)
+            : const Color(0xFFD1D1D6),
         foregroundColor: Colors.white,
         elevation: 0,
         shadowColor: Colors.transparent,

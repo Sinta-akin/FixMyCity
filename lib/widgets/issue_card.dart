@@ -91,10 +91,7 @@ class IssueCard extends StatelessWidget {
                           color: _statusColor(report.status),
                         ),
                         const SizedBox(width: 8),
-                        SeverityBadge(
-                          level: report.severityLevel,
-                          l10n: l10n,
-                        ),
+                        SeverityBadge(level: report.severityLevel, l10n: l10n),
                       ],
                     ),
                   ],
@@ -108,12 +105,12 @@ class IssueCard extends StatelessWidget {
   }
 
   Color _statusColor(ReportStatus s) => switch (s) {
-        ReportStatus.submitted => const Color(0xFF8E8E93),
-        ReportStatus.verified => const Color(0xFF007AFF),
-        ReportStatus.assigned => const Color(0xFF007AFF),
-        ReportStatus.inProgress => const Color(0xFFFF9F0A),
-        ReportStatus.resolved => const Color(0xFF34C759),
-      };
+    ReportStatus.submitted => const Color(0xFF8E8E93),
+    ReportStatus.verified => const Color(0xFF007AFF),
+    ReportStatus.assigned => const Color(0xFF007AFF),
+    ReportStatus.inProgress => const Color(0xFFFF9F0A),
+    ReportStatus.resolved => const Color(0xFF34C759),
+  };
 }
 
 class SeverityBadge extends StatelessWidget {
@@ -135,7 +132,7 @@ class SeverityBadge extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.30), width: 0.5),
       ),
       child: Text(
-        '${label} • ${_scoreText(level)}',
+        '$label • ${_scoreText(level)}',
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,
@@ -146,11 +143,11 @@ class SeverityBadge extends StatelessWidget {
   }
 
   String _labelNe(SeverityLevel l) => switch (l) {
-        SeverityLevel.critical => 'गम्भीर',
-        SeverityLevel.high => 'उच्च',
-        SeverityLevel.medium => 'मध्यम',
-        SeverityLevel.low => 'कम',
-      };
+    SeverityLevel.critical => 'गम्भीर',
+    SeverityLevel.high => 'उच्च',
+    SeverityLevel.medium => 'मध्यम',
+    SeverityLevel.low => 'कम',
+  };
 
   String _scoreText(SeverityLevel l) {
     final map = {

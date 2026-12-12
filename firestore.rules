@@ -1,0 +1,72 @@
+rules_version = '2';
+// FixMyStreet Nepal — Firestore rules (deny by default)
+// Roles via custom claims: role == 'officer' | 'citizen', wardKeys list.
+// Points/badges/status written ONLY by Cloud Functions (Admin SDK bypasses rules).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function role() { return signedIn() ? request.auth.token.get('role', 'citizen') : 'none'; }
+    function isOfficer() { return signedIn() && role() == 'officer'; }
+    function wardKeys() { return signedIn() ? request.auth.token.get('wardKeys', []) : []; }
+    function officerForWard(wardKey) {
+      return isOfficer() && (wardKeys().size() == 0 || wardKey in wardKeys());
+    }
+    // App Check enforced at Firebase project level (Play Integrity); rules see verified tokens via request.auth.
+
+    // Wards: versioned reference data, read by signed-in users.
+    match /wards/{wardId} {
+      allow read: if signedIn();
+      allow write: if false; // seed via Admin SDK / console only
+    }
+
+    // Issues
+    match /issues/{ticketId} {
+      allow read: if signedIn();
+      // Citizen creates own report; server fields must be defaults.
+      allow create: if signedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.confirmations == 0
+        && request.resource.data.pointsAwarded == false
+        && request.resource.data.size() < 30;
+      // Citizen edits: none (confirm via Cloud Function callable).
+      // Officer edits status fields only; photo required to resolve.
+      allow update: if isOfficer()
+        && officerForWard(request.resource.data.wardKey)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status','assignedCrew','resolutionPhotoUrl','updatedAt'])
+        && (request.resource.data.status != 'resolved'
+            || resource.data.resolutionPhotoUrl != null
+            || request.resource.data.resolutionPhotoUrl != null);
+      allow delete: if false;
+    }
+
+    // Confirmations: one per user per issue (doc id = uid).
+    match /issues/{ticketId}/confirmations/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && uid == request.auth.uid
+        && !exists(/databases/$(database)/documents/issues/$(ticketId)/confirmations/$(uid));
+      allow update, delete: if false;
+    }
+
+    // Profiles: owner reads; points/badges server-only.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.points == 0
+        && request.resource.data.badges.size() == 0;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['displayName','language','wardKey','useNepaliNumerals','useBsDates','flagSecure','isDarkMode']);
+      allow delete: if false;
+    }
+
+    // Leaderboard projection written by functions; readable signed-in.
+    match /leaderboard/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+  }
+}

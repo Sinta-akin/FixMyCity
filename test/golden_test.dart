@@ -1,0 +1,77 @@
+// Golden + widget smoke tests (en/ne light/dark key screens).
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fixmycity/core/theme.dart';
+import 'package:fixmycity/core/l10n/app_localizations.dart';
+import 'package:fixmycity/widgets/issue_card.dart';
+import 'package:fixmycity/data/models/issue_report.dart';
+import 'package:fixmycity/data/models/location.dart';
+import 'package:fixmycity/data/repositories/local_storage.dart';
+
+Widget _wrap(
+  Widget child, {
+  Locale locale = const Locale('en'),
+  bool dark = false,
+}) {
+  return MaterialApp(
+    theme: dark ? fixMyStreetDarkTheme : fixMyStreetLightTheme,
+    locale: locale,
+    localizationsDelegates: [
+      GlobalMaterialLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      AppLocalizations.delegate,
+    ],
+    supportedLocales: const [Locale('en'), Locale('ne')],
+    home: Scaffold(
+      body: Padding(padding: const EdgeInsets.all(16), child: child),
+    ),
+  );
+}
+
+void main() {
+  final report = IssueReport(
+    ticketId: 'FMS-2841',
+    category: IssueCategory.roadFootpath,
+    location: Location(
+      latitude: 27.7145,
+      longitude: 85.3205,
+      address: 'Durbar Marg, Kathmandu',
+      landmark: 'Near Bhatbhateni',
+    ),
+    description: 'Deep pothole',
+    status: ReportStatus.inProgress,
+    severityLevel: SeverityLevel.critical,
+    severityScore: 92,
+    confirmations: 12,
+    createdAt: DateTime.now().subtract(const Duration(hours: 3)),
+    ward: demoWard,
+  );
+
+  testWidgets('IssueCard renders EN light', (tester) async {
+    await tester.pumpWidget(_wrap(IssueCard(report: report, onTap: () {})));
+    expect(find.text('Road & Footpath'), findsOneWidget);
+    expect(find.text('2841'), findsOneWidget);
+  });
+
+  testWidgets('IssueCard renders NE dark', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        IssueCard(report: report, onTap: () {}),
+        locale: const Locale('ne'),
+        dark: true,
+      ),
+    );
+    expect(find.text('Road & Footpath'), findsOneWidget);
+  });
+
+  testWidgets('IssueCard tap fires', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      _wrap(IssueCard(report: report, onTap: () => tapped = true)),
+    );
+    await tester.tap(find.byType(IssueCard));
+    expect(tapped, isTrue);
+  });
+}

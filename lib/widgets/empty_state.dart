@@ -42,10 +42,7 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               subtitle!,
-              style: TextStyle(
-                fontSize: 14,
-                color: const Color(0xFF6E6E73),
-              ),
+              style: TextStyle(fontSize: 14, color: const Color(0xFF6E6E73)),
               textAlign: TextAlign.center,
             ),
           ],

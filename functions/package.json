@@ -1,0 +1,19 @@
+{
+  "name": "fixmystreet-functions",
+  "description": "Cloud Functions: points/badges, confirm, role assignment, notifications, rate limit, account deletion",
+  "scripts": {
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "build": "tsc",
+    "deploy": "firebase deploy --only functions"
+  },
+  "engines": { "node": "20" },
+  "main": "lib/index.js",
+  "dependencies": {
+    "firebase-admin": "^12.1.0",
+    "firebase-functions": "^5.0.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "private": true
+}

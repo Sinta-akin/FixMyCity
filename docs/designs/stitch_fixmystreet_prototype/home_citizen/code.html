@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home (Citizen) — FixMyStreet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#137547',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#C1FFD4',
+        'on-primary-container': '#002110',
+        'header-navy': '#0B2C4A',
+        'on-header-navy': '#FFFFFF',
+        'secondary': '#456081',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#EAF1FF',
+        'on-secondary-container': '#001D36',
+        'cta-orange': '#FF6B35',
+        'on-cta-orange': '#0B2C4A',
+        'cta-orange-container': '#FFEDE8',
+        'on-cta-orange-container': '#390C00',
+        'whatsapp': '#25D366',
+        'on-whatsapp': '#002109',
+        'whatsapp-container': '#C5FFC9',
+        'on-whatsapp-container': '#002109',
+        'background': '#F6F8F7',
+        'on-background': '#181D19',
+        'surface': '#F6F8F7',
+        'on-surface': '#181D19',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#181D19',
+        'surface-container-low': '#F1F5EE',
+        'surface-container': '#EBEFE8',
+        'surface-container-high': '#E5E9E3',
+        'surface-variant': '#DAE5DA',
+        'on-surface-variant': '#3F4941',
+        'outline': '#6F7A70',
+        'outline-variant': '#BEC9BF',
+        'severity-critical': '#E53935',
+        'on-severity-critical': '#101010',
+        'severity-critical-container': '#FFDAD6',
+        'on-severity-critical-container': '#690006',
+        'severity-high': '#FB8C00',
+        'on-severity-high': '#2E1500',
+        'severity-high-container': '#FFEDE2',
+        'on-severity-high-container': '#4C2700',
+        'severity-medium': '#F5C400',
+        'on-severity-medium': '#241A00',
+        'severity-medium-container': '#FFEFCD',
+        'on-severity-medium-container': '#3D2F00',
+        'severity-low': '#43A047',
+        'on-severity-low': '#002204',
+        'severity-low-container': '#C8FFC0',
+        'on-severity-low-container': '#00390A',
+        'error': '#BB171C',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#690006',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-header-navy text-on-header-navy px-page-margin py-gutter-md shadow-sm flex items-center justify-between gap-gutter-sm">
+      <a href="HomeCitizen.html" class="flex items-center gap-gutter-sm min-w-0">
+        <div class="w-10 h-10 rounded-md bg-primary flex items-center justify-center shrink-0 shadow-sm">
+          <span class="material-symbols-outlined text-[22px] text-on-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">edit_road</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-headline text-title-md text-on-header-navy leading-tight" data-design-text-token="title-md">FixMyStreet</span>
+          <span class="font-body text-body-sm text-secondary-container flex items-center gap-gutter-xs" data-design-text-token="body-sm">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">location_on</span>
+            <span>Ward 12</span>
+          </span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button id="lang-toggle" type="button" data-component-id="chip-action" data-component-type="chip" data-component-variant="action" onclick="toggleLanguage()" class="inline-flex items-center gap-gutter-xs min-h-[36px] px-gutter-md py-gutter-xs rounded-full bg-surface-card/15 text-on-header-navy border border-on-header-navy/25 hover:bg-surface-card/25 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">translate</span>
+          <span id="lang-label" class="font-body text-label-md" data-design-text-token="label-md">EN | हिंदी</span>
+        </button>
+
+        <button id="notif-btn" type="button" aria-label="Notifications, 3 unread" onclick="toggleNotif()" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card/15 text-on-header-navy hover:bg-surface-card/25 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-cta-orange text-on-cta-orange font-body tabular-nums shadow-sm">
+            <span data-design-text-token="label-sm" class="text-label-sm">3</span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Notification Popover -->
+    <div id="notif-panel" class="hidden mx-page-margin mt-gutter-sm p-gutter-md rounded-md bg-surface-card border border-outline-variant shadow-md z-20 flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between">
+        <span class="font-headline text-title-md text-header-navy" data-design-text-token="title-md">Ward 12 Updates</span>
+        <button type="button" onclick="toggleNotif()" class="text-label-md text-primary font-body" data-design-text-token="label-md">Close</button>
+      </div>
+      <a href="../issue-detail/IssueDetail.html" class="p-gutter-sm rounded-sm bg-surface-container-low flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[18px] text-primary mt-0.5" aria-hidden="true">engineering</span>
+        <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">FMS-2841 (Deep pothole) is now In Progress with Ward Crew #4.</span>
+      </a>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Offline Banner Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card text-on-surface-card rounded-md p-gutter-md border border-secondary/30 flex items-center justify-between gap-gutter-md shadow-sm">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center shrink-0 text-header-navy">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_off</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h2 class="font-headline text-label-lg text-header-navy" data-design-text-token="label-lg">You&#39;re offline</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">2 reports will auto-sync</p>
+          </div>
+        </div>
+        <a href="../my-reports/MyReports.html?tab=pending" class="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md py-gutter-xs rounded-full bg-header-navy text-on-header-navy shrink-0 hover:opacity-95 transition duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility</span>
+          <span class="font-headline text-label-md" data-design-text-token="label-md">View</span>
+        </a>
+      </article>
+
+      <!-- Big Orange CTA Button -->
+      <a href="../report-issue/ReportIssue.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[60px] px-gutter-xl py-gutter-md rounded-md bg-cta-orange text-on-cta-orange shadow-md hover:opacity-95 active:scale-[0.98] transition duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[26px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">add_circle</span>
+        <span id="cta-report-text" class="font-headline text-title-lg" data-design-text-token="title-lg">+ Report Issue</span>
+      </a>
+
+      <!-- Stats Row -->
+      <section aria-label="Citizen impact stats" class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <a href="../profile-leaderboard/ProfileLeaderboard.html" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-card text-on-surface-card rounded-md p-gutter-lg shadow-sm border border-outline-variant/50 hover:border-primary transition duration-state-change ease-state-change flex flex-col justify-between gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">My Points</span>
+            <span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">stars</span>
+          </div>
+          <p class="font-headline text-headline-lg text-primary tabular-nums" data-design-text-token="headline-lg">340</p>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Ward Champion</span>
+        </a>
+
+        <a href="../my-reports/MyReports.html?tab=resolved" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-card text-on-surface-card rounded-md p-gutter-lg shadow-sm border border-outline-variant/50 hover:border-primary transition duration-state-change ease-state-change flex flex-col justify-between gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span class="font-body text-label-md text-on-surface-variant" data-design-text-token="label-md">Issues Resolved</span>
+            <span class="material-symbols-outlined text-[20px] text-severity-low" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          </div>
+          <p class="font-headline text-headline-lg text-header-navy tabular-nums" data-design-text-token="headline-lg">5</p>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">In Ward 12</span>
+        </a>
+      </section>
+
+      <!-- Critical Issues Near You -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h1 class="font-headline text-title-lg text-header-navy" data-design-text-token="title-lg">Critical issues near you</h1>
+          <a href="../map-view/MapView.html" class="inline-flex items-center gap-gutter-xs font-body text-label-md text-primary hover:underline" data-design-text-token="label-md">
+            <span>See map</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Issue Card 1: Hero Demo Ticket FMS-2841 -->
+          <a href="../issue-detail/IssueDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-card text-on-surface-card rounded-md p-gutter-md shadow-sm border border-outline-variant/50 hover:border-primary hover:shadow-md active:scale-[0.99] transition duration-state-change ease-state-change flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrASdKFEpTk26e1WRBQbuKk1jpkAzktLvChCoOTR6XkV0SMB1kC0vpeFKDZPxGdUOvgFX2sQd7y_BnaIsoYabkToBKshoSTLwOooSi1Fm1LTXOQFxtAv0SnceXlvibLKY00Kjd9ejfGni5N_FRo84ebi8pk-PtMj2gxbYADP7E-Kn8PxBQGxj3mPr62N9ysJmYXOfFk2S8OODsgaIhyTddWFZlbFa90jMIIvNSYrV1j5Spy9Qg" alt="Deep pothole at Connaught Place" class="w-20 h-20 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <h2 class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Deep pothole</h2>
+                <span class="font-body text-label-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">FMS-2841</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant flex items-center gap-gutter-xs" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">location_on</span>
+                <span class="truncate">Connaught Place, New Delhi</span>
+              </p>
+              <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs">
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-severity-critical-container text-on-severity-critical-container font-body text-label-sm tabular-nums" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">warning</span>
+                  <span>Critical • 92</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-severity-medium-container text-on-severity-medium-container font-body text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">engineering</span>
+                  <span>In Progress</span>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Issue Card 2 -->
+          <a href="../issue-detail/IssueDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-card text-on-surface-card rounded-md p-gutter-md shadow-sm border border-outline-variant/50 hover:border-primary hover:shadow-md active:scale-[0.99] transition duration-state-change ease-state-change flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCzTGCuA-N5Kxx72jDl-3bZ1265iJdOhtxQbd5ve8pXMZGS94-RWYahHeb7FRbZxsoJKe6xi3CvLeJBejUeeUxwBk4oG96uu3N7fM5_jXTTrg9kOaBGD4wNxRrtL9j1VR-OfhkkudqacRq0AimzawspnKV-RD8gc3sk2wHyWGrTPGfpG7gJEIyywqrGxlsMDPvnQ0Mbzj5zHgACO9l7aCccEzpVLNbMwMGik6Bdaet7MJRae_Q" alt="Overflowing garbage bin near Janpath" class="w-20 h-20 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <h2 class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Garbage overflow</h2>
+                <span class="font-body text-label-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">FMS-2837</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant flex items-center gap-gutter-xs" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">location_on</span>
+                <span class="truncate">Janpath Market, Ward 12</span>
+              </p>
+              <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs">
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-severity-high-container text-on-severity-high-container font-body text-label-sm tabular-nums" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">delete</span>
+                  <span>High • 78</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-body text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">assignment_ind</span>
+                  <span>Assigned</span>
+                </span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Issue Card 3 -->
+          <a href="../issue-detail/IssueDetail.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-card text-on-surface-card rounded-md p-gutter-md shadow-sm border border-outline-variant/50 hover:border-primary hover:shadow-md active:scale-[0.99] transition duration-state-change ease-state-change flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBHgwlzCUoAb560IK2mnofSw2Hnqjy42ZjwEXnRkQG892R59cfHOqVWBf8GZ0YC-fD9arv_HqhVVy5LYnR64fEwyNFjOXU8Oq2k11OJHVOS9yhuFvPOPVhbaSUUL2Zktm9TSowrR3JftC5P09dbVz0P-hpSVEYGiNCiVrWKnSoSjlFge7F4K3urZIs6aiJbAo5ZWlXNWb8VVofifcJrA6VYnPy4w4HPY9D7jMAtee5W9G2TD3omiA" alt="Water pipe leakage on Barakhamba Road" class="w-20 h-20 rounded-sm object-cover shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <h2 class="font-headline text-title-md text-on-surface truncate" data-design-text-token="title-md">Water pipe leak</h2>
+                <span class="font-body text-label-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-sm">FMS-2832</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-variant flex items-center gap-gutter-xs" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">location_on</span>
+                <span class="truncate">Barakhamba Road, New Delhi</span>
+              </p>
+              <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs">
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-severity-critical-container text-on-severity-critical-container font-body text-label-sm tabular-nums" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">water_drop</span>
+                  <span>Critical • 88</span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-body text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[13px]" aria-hidden="true">schedule</span>
+                  <span>Pending</span>
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation (Citizen Shell) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-surface-card border-t border-outline-variant/60 px-gutter-xs py-gutter-xs shadow-lg">
+      <div class="grid grid-cols-5 items-end">
+        <a href="HomeCitizen.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-primary">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="../map-view/MapView.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-on-surface-variant hover:text-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Map</span>
+        </a>
+        <a href="../report-issue/ReportIssue.html" class="flex flex-col items-center justify-center gap-0.5 -mt-4">
+          <span class="w-12 h-12 rounded-full bg-cta-orange text-on-cta-orange shadow-md flex items-center justify-center border-4 border-surface-card">
+            <span class="material-symbols-outlined text-[26px]" aria-hidden="true">add</span>
+          </span>
+          <span class="font-headline text-label-sm text-header-navy" data-design-text-token="label-sm">Report</span>
+        </a>
+        <a href="../my-reports/MyReports.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-on-surface-variant hover:text-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">assignment</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">My Reports</span>
+        </a>
+        <a href="../profile-leaderboard/ProfileLeaderboard.html" class="flex flex-col items-center justify-center gap-0.5 py-1.5 text-on-surface-variant hover:text-primary">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+          <span class="font-body text-label-sm" data-design-text-token="label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    let isHindi = false;
+    function toggleLanguage() {
+      isHindi = !isHindi;
+      document.getElementById('lang-label').textContent = isHindi ? 'हिंदी | EN' : 'EN | हिंदी';
+      document.getElementById('cta-report-text').textContent = isHindi ? '+ समस्या दर्ज करें' : '+ Report Issue';
+    }
+    function toggleNotif() {
+      document.getElementById('notif-panel').classList.toggle('hidden');
+    }
+  </script>
+
+
+</body></html>
