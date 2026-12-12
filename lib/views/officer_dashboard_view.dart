@@ -71,13 +71,9 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.swap_horiz, size: 20),
-            onPressed: () => Navigator.pop(context),
-            tooltip: l10n.s('switch_to_citizen'),
-          ),
-        ],
+        // No client role switch: officer role comes from the server
+        // claim only. Tapping a queue item opens issue detail, where
+        // assign / in-progress / resolve actions live.
       ),
       body: RefreshIndicator(
         onRefresh: _vm.refresh,

@@ -73,17 +73,43 @@ class IssueDetailViewModel extends BaseViewModel {
       setError('Officer role required');
       return;
     }
+    if (photoPath.isEmpty) {
+      setError('resolution_photo_required');
+      return;
+    }
     await runAsync(() async {
-      _issue = _issue!.copyWith(resolutionPhotoPath: photoPath);
-      await _issueRepository.transitionStatus(
-        ticketId,
-        ReportStatus.resolved,
-        hasResolutionPhoto: true,
-      );
+      // Persist photo via repository, then resolve (blocked without photo).
+      final ok = await _issueRepository.resolveWithPhoto(ticketId, photoPath);
+      if (!ok) {
+        setError('resolution_photo_required');
+        return;
+      }
       _hasAfterPhoto = true;
       await load();
       setSuccess('Resolution photo uploaded');
     });
+  }
+
+  /// Officer: assign crew (Verified → Assigned).
+  Future<bool> assignCrew(String crew) async {
+    if (!isOfficer || _issue == null) {
+      setError('Officer role required');
+      return false;
+    }
+    final ok = await _issueRepository.assignCrew(ticketId, crew);
+    if (ok) await load();
+    return ok;
+  }
+
+  /// Officer: mark in progress (Assigned → In Progress).
+  Future<bool> markInProgress() async {
+    if (!isOfficer || _issue == null) {
+      setError('Officer role required');
+      return false;
+    }
+    final ok = await _issueRepository.markInProgress(ticketId);
+    if (ok) await load();
+    return ok;
   }
 
   void toggleAfterPhoto(bool value) {

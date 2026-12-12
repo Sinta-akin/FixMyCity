@@ -10,6 +10,7 @@ import 'package:fixmycity/viewmodels/splash_viewmodel.dart';
 import 'package:fixmycity/viewmodels/report_issue_viewmodel.dart';
 import 'package:fixmycity/viewmodels/map_viewmodel.dart';
 import 'package:fixmycity/viewmodels/profile_viewmodel.dart';
+import 'package:fixmycity/data/repositories/sync_repository.dart';
 import 'package:fixmycity/viewmodels/officer_dashboard_viewmodel.dart';
 
 // DI providers — overridden in main() after AppDI.init() with real instance.
@@ -62,4 +63,10 @@ final officerDashboardViewModelProvider = Provider<OfficerDashboardViewModel>((
 ) {
   final repo = ref.watch(issueRepositoryProvider);
   return OfficerDashboardViewModel(repo);
+});
+
+final syncRepositoryProvider = Provider<SyncRepository>((ref) {
+  final issues = ref.watch(issueRepositoryProvider);
+  final storage = ref.watch(localStorageProvider);
+  return SyncRepository(issues, storage);
 });

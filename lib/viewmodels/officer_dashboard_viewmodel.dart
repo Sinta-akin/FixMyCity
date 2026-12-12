@@ -37,4 +37,35 @@ class OfficerDashboardViewModel extends BaseViewModel {
   }
 
   Future<void> refresh() => load();
+
+  /// Assign a crew to a verified issue and move it to Assigned.
+  Future<bool> assignCrew(String ticketId, String crew) async {
+    final ok = await _issueRepository.assignCrew(ticketId, crew);
+    if (ok) await load();
+    return ok;
+  }
+
+  /// Mark an assigned issue In Progress.
+  Future<bool> markInProgress(String ticketId) async {
+    final ok = await _issueRepository.markInProgress(ticketId);
+    if (ok) await load();
+    return ok;
+  }
+
+  /// Resolve with photo proof. Blocked until a photo path is given
+  /// (client guard; Firestore rules enforce server-side too).
+  Future<bool> resolve(String ticketId, String photoPath) async {
+    final ok = await _issueRepository.resolveWithPhoto(ticketId, photoPath);
+    if (ok) await load();
+    return ok;
+  }
+
+  bool hasResolutionPhoto(String ticketId) {
+    for (final issue in _issues) {
+      if (issue.ticketId == ticketId) {
+        return issue.resolutionPhotoPath?.isNotEmpty ?? false;
+      }
+    }
+    return false;
+  }
 }

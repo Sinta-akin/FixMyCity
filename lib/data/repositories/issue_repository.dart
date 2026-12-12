@@ -31,7 +31,9 @@ class IssueRepository {
   Future<void> addIssue(IssueReport issue) async {
     issue.recomputeSeverity();
     await _storage.addIssue(issue);
-    // Points + badges (Cloud Function in prod; local mirror here).
+    // Points + badges: Cloud Function writes them in prod (see
+    // functions/src/index.ts onIssueCreated). Local mirror is demo-only;
+    // in prod builds it is overwritten by the server profile on sync.
     final profile = _storage.getProfile();
     profile.addPoints(10);
     if (!profile.badges.contains('first_report')) {
@@ -39,6 +41,60 @@ class IssueRepository {
     }
     _awardBadges(profile);
     await _storage.saveProfile(profile);
+  }
+
+  /// Officer: assign crew + move to assigned. Server-validated in prod.
+  Future<bool> assignCrew(String ticketId, String crew) async {
+    if (crew.trim().isEmpty) return false;
+    final issues = _storage.getIssues();
+    final idx = issues.indexWhere((i) => i.ticketId == ticketId);
+    if (idx < 0) return false;
+    if (!IssueReport.canTransition(issues[idx].status, ReportStatus.assigned)) {
+      return false;
+    }
+    issues[idx] = issues[idx].copyWith(status: ReportStatus.assigned);
+    issues[idx].recomputeSeverity();
+    await _storage.saveIssues(issues);
+    return true;
+  }
+
+  /// Officer: mark in-progress (after assignment).
+  Future<bool> markInProgress(String ticketId) async {
+    final issues = _storage.getIssues();
+    final idx = issues.indexWhere((i) => i.ticketId == ticketId);
+    if (idx < 0) return false;
+    if (!IssueReport.canTransition(
+      issues[idx].status,
+      ReportStatus.inProgress,
+    )) {
+      return false;
+    }
+    issues[idx] = issues[idx].copyWith(status: ReportStatus.inProgress);
+    issues[idx].recomputeSeverity();
+    await _storage.saveIssues(issues);
+    return true;
+  }
+
+  /// Officer: upload resolution proof then resolve. Blocked until a
+  /// resolution photo exists (client guard; Firestore rules + function
+  /// enforce server-side too).
+  Future<bool> resolveWithPhoto(String ticketId, String photoPath) async {
+    if (photoPath.isEmpty) return false;
+    final issues = _storage.getIssues();
+    final idx = issues.indexWhere((i) => i.ticketId == ticketId);
+    if (idx < 0) return false;
+    final withPhoto = issues[idx].copyWith(resolutionPhotoPath: photoPath);
+    if (!IssueReport.canTransition(
+      withPhoto.status,
+      ReportStatus.resolved,
+      hasResolutionPhoto: true,
+    )) {
+      return false;
+    }
+    issues[idx] = withPhoto.copyWith(status: ReportStatus.resolved);
+    issues[idx].recomputeSeverity();
+    await _storage.saveIssues(issues);
+    return true;
   }
 
   void _awardBadges(dynamic profile) {

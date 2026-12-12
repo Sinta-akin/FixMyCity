@@ -1,7 +1,8 @@
 // FixMyStreet — My Reports View
-// ponytail: tabbed list (Active / Resolved / Pending Sync)
+// ponytail: tabbed list (Active / Resolved / Pending Sync) + retry sync.
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/config.dart';
 import 'package:fixmycity/viewmodels/feed_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
@@ -21,6 +22,7 @@ class _MyReportsViewState extends State<MyReportsView>
     with SingleTickerProviderStateMixin {
   late final FeedViewModel _vm;
   late final TabController _tabController;
+  bool _syncing = false;
 
   @override
   void initState() {
@@ -40,6 +42,16 @@ class _MyReportsViewState extends State<MyReportsView>
     _vm.dispose();
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> _retrySync() async {
+    setState(() => _syncing = true);
+    try {
+      await AppDI.instance.syncRepository.syncPending();
+      await _vm.load();
+    } finally {
+      if (mounted) setState(() => _syncing = false);
+    }
   }
 
   @override
@@ -104,10 +116,44 @@ class _MyReportsViewState extends State<MyReportsView>
                   empty: l10n.s('no_resolved_issues'),
                   l10n: l10n,
                 ),
-                _ReportList(
-                  issues: _vm.pendingSyncIssues,
-                  empty: l10n.s('no_pending_sync'),
-                  l10n: l10n,
+                Column(
+                  children: [
+                    Expanded(
+                      child: _ReportList(
+                        issues: _vm.pendingSyncIssues,
+                        empty: l10n.s('no_pending_sync'),
+                        l10n: l10n,
+                      ),
+                    ),
+                    if (_vm.pendingSyncCount > 0)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: _syncing ? null : _retrySync,
+                            icon: _syncing
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.sync),
+                            label: Text(l10n.s('retry_sync')),
+                          ),
+                        ),
+                      ),
+                    if (hasFirebaseConfig && _vm.pendingSyncCount > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          l10n.s('sync_failed_dead'),
+                          style: TextStyle(color: Colors.grey[600]),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),

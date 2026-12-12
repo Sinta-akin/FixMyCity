@@ -1,8 +1,13 @@
-// FixMyStreet — Local Storage repository (SharedPreferences singleton)
-// ponytail: single source of truth for offline persistence
+// FixMyStreet — Local Storage (Drift/SQLite, offline-first).
+// Source of truth for offline queue + cache. Migrates legacy
+// SharedPreferences JSON (reports_v1 etc.) on first open, then clears it.
 
 import 'dart:convert';
+
+import 'package:drift/drift.dart' hide Column;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:fixmycity/core/db/app_database.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/data/models/user_profile.dart';
 import 'package:fixmycity/data/models/ward.dart';
@@ -21,14 +26,39 @@ final demoWard = Ward(
 );
 
 class LocalStorage {
-  LocalStorage._(this._prefs);
-  static LocalStorage? _instance;
-  final SharedPreferences _prefs;
+  LocalStorage._(this._db, this._legacy);
 
-  static Future<LocalStorage> getInstance() async {
-    _instance ??= LocalStorage._(await SharedPreferences.getInstance());
-    return _instance!;
+  final AppDatabase _db;
+  final SharedPreferences _legacy;
+
+  static LocalStorage? _instance;
+
+  static Future<LocalStorage> getInstance({AppDatabase? db}) async {
+    if (_instance != null) return _instance!;
+    final legacy = await SharedPreferences.getInstance();
+    final storage = LocalStorage._(db ?? AppDatabase.production(), legacy);
+    await storage._migrateLegacy();
+    await storage.ensureLoaded();
+    await storage.loadProfile();
+    await storage.primePrefs();
+    _instance = storage;
+    return storage;
   }
+
+  /// Test-only: build storage over an in-memory Drift DB.
+  static Future<LocalStorage> forTest(AppDatabase db) async {
+    // ignore: invalid_use_of_visible_for_testing_member
+    SharedPreferences.setMockInitialValues({});
+    final legacy = await SharedPreferences.getInstance();
+    final storage = LocalStorage._(db, legacy);
+    await storage._migrateLegacy();
+    await storage.ensureLoaded();
+    await storage.loadProfile();
+    await storage.primePrefs();
+    return storage;
+  }
+
+  static void resetInstanceForTest() => _instance = null;
 
   static const _kReports = 'reports_v1';
   static const _kProfile = 'profile_v1';
@@ -36,38 +66,153 @@ class LocalStorage {
   static const _kDraft = 'draft_report_v1';
   static const _kWard = 'ward_v1';
   static const _kSyncMeta = 'sync_meta_v1';
+  static const _migratedKey = '__drift_migrated_v1';
 
-  // --- Issues ---
-  List<IssueReport> getIssues() {
-    final json = _prefs.getString(_kReports);
-    if (json == null) return [];
-    final dynamic decoded = jsonDecode(json);
-    if (decoded == null || decoded is! List) return [];
-    return decoded
-        .whereType<Map<String, dynamic>>()
-        .map((e) => IssueReport.fromJson(e))
-        .toList();
+  /// One-time migration from SharedPreferences JSON → Drift tables.
+  /// Idempotent: guarded by a prefs row; legacy keys removed after copy.
+  Future<void> _migrateLegacy() async {
+    final done = await _getPref(_migratedKey);
+    if (done == '1') return;
+
+    final reportsJson = _legacy.getString(_kReports);
+    if (reportsJson != null) {
+      try {
+        final decoded = jsonDecode(reportsJson);
+        if (decoded is List) {
+          for (final entry in decoded.whereType<Map<String, dynamic>>()) {
+            final issue = IssueReport.fromJson(entry);
+            await _db
+                .into(_db.issues)
+                .insertOnConflictUpdate(
+                  IssuesCompanion.insert(
+                    ticketId: issue.ticketId,
+                    category: issue.category.name,
+                    payload: jsonEncode(issue.toMap()),
+                    syncedAt: Value(issue.syncedAt),
+                    createdAt: issue.createdAt,
+                  ),
+                );
+          }
+        }
+      } catch (_) {
+        // Corrupt legacy payload: skip migration of reports, keep app usable.
+      }
+    }
+
+    final profileJson = _legacy.getString(_kProfile);
+    if (profileJson != null) {
+      await _db
+          .into(_db.profile)
+          .insertOnConflictUpdate(
+            ProfileCompanion.insert(rowKey: 'me', payload: profileJson),
+          );
+    }
+
+    for (final key in [_kLanguage, _kDraft, _kWard, _kSyncMeta]) {
+      final v = _legacy.getString(key);
+      if (v != null) await _setPref(key, v);
+    }
+    // Legacy sync attempts were per-key ints in SharedPrefs.
+    for (final key in _legacy.getKeys()) {
+      if (key.startsWith('sync_attempts_')) {
+        final ticketId = key.substring('sync_attempts_'.length);
+        final attempts = _legacy.getInt(key) ?? 0;
+        if (attempts > 0) {
+          await (_db.update(_db.issues)
+                ..where((t) => t.ticketId.equals(ticketId)))
+              .write(IssuesCompanion(syncAttempts: Value(attempts)));
+        }
+      }
+    }
+
+    await _setPref(_migratedKey, '1');
+    await _legacy.remove(_kReports);
+    await _legacy.remove(_kProfile);
+    await _legacy.remove(_kLanguage);
+    await _legacy.remove(_kDraft);
+    await _legacy.remove(_kWard);
+    await _legacy.remove(_kSyncMeta);
+    for (final key in _legacy.getKeys().where(
+      (k) => k.startsWith('sync_attempts_'),
+    )) {
+      await _legacy.remove(key);
+    }
   }
 
+  Future<String?> _getPref(String key) async {
+    final row = await (_db.select(
+      _db.prefs,
+    )..where((t) => t.key.equals(key))).getSingleOrNull();
+    return row?.value;
+  }
+
+  Future<void> _setPref(String key, String value) => _db
+      .into(_db.prefs)
+      .insertOnConflictUpdate(PrefsCompanion.insert(key: key, value: value));
+
+  // --- Issues (synchronous façade over cached Drift rows) ---
+  // Drift queries are async; the app's viewmodels/repositories read
+  // synchronously. We keep an in-memory mirror refreshed on every write
+  // and on init. Writes go to Drift first, then the mirror.
+
+  List<IssueReport> _cache = [];
+  bool _cacheLoaded = false;
+
+  Future<void> _refreshCache() async {
+    final rows = await _db.select(_db.issues).get();
+    _cache = rows
+        .map(
+          (r) => IssueReport.fromJson(
+            jsonDecode(r.payload) as Map<String, dynamic>,
+          ),
+        )
+        .toList();
+    _cacheLoaded = true;
+  }
+
+  Future<void> ensureLoaded() async {
+    if (!_cacheLoaded) await _refreshCache();
+  }
+
+  List<IssueReport> getIssues() => List.of(_cache);
+
   Future<void> saveIssues(List<IssueReport> issues) async {
-    await _prefs.setString(
-      _kReports,
-      jsonEncode(issues.map((i) => i.toMap()).toList()),
-    );
+    await _db.batch((b) {
+      b.deleteAll(_db.issues);
+      for (final issue in issues) {
+        b.insert(
+          _db.issues,
+          IssuesCompanion.insert(
+            ticketId: issue.ticketId,
+            category: issue.category.name,
+            payload: jsonEncode(issue.toMap()),
+            syncedAt: Value(issue.syncedAt),
+            createdAt: issue.createdAt,
+          ),
+        );
+      }
+    });
+    _cache = List.of(issues);
+    _cacheLoaded = true;
   }
 
   Future<void> addIssue(IssueReport issue) async {
-    final issues = getIssues()..insert(0, issue);
-    await saveIssues(issues);
+    await _db
+        .into(_db.issues)
+        .insertOnConflictUpdate(
+          IssuesCompanion.insert(
+            ticketId: issue.ticketId,
+            category: issue.category.name,
+            payload: jsonEncode(issue.toMap()),
+            syncedAt: Value(issue.syncedAt),
+            createdAt: issue.createdAt,
+          ),
+        );
+    _cache = [issue, ..._cache.where((i) => i.ticketId != issue.ticketId)];
   }
 
   Future<void> updateIssue(IssueReport updated) async {
-    final issues = getIssues();
-    final idx = issues.indexWhere((i) => i.ticketId == updated.ticketId);
-    if (idx >= 0) {
-      issues[idx] = updated;
-      await saveIssues(issues);
-    }
+    await addIssue(updated);
   }
 
   List<IssueReport> getPendingSync() =>
@@ -80,87 +225,139 @@ class LocalStorage {
       issues[idx] = issues[idx].copyWith(syncedAt: DateTime.now());
       await saveIssues(issues);
     }
-    await _prefs.remove('sync_attempts_$ticketId');
-  }
-
-  int getSyncAttempts(String ticketId) =>
-      _prefs.getInt('sync_attempts_$ticketId') ?? 0;
-
-  Future<void> bumpSyncAttempts(String ticketId) async {
-    await _prefs.setInt(
-      'sync_attempts_$ticketId',
-      getSyncAttempts(ticketId) + 1,
+    await (_db.update(
+      _db.issues,
+    )..where((t) => t.ticketId.equals(ticketId))).write(
+      const IssuesCompanion(syncAttempts: Value(0), nextRetryAt: Value(null)),
     );
   }
 
-  DateTime? getLastSyncTime() {
-    final s = _prefs.getString(_kSyncMeta);
+  Future<int> getSyncAttempts(String ticketId) async {
+    final row = await (_db.select(
+      _db.issues,
+    )..where((t) => t.ticketId.equals(ticketId))).getSingleOrNull();
+    return row?.syncAttempts ?? 0;
+  }
+
+  Future<void> bumpSyncAttempts(String ticketId) async {
+    await _db.customUpdate(
+      'UPDATE issues SET sync_attempts = sync_attempts + 1 WHERE ticket_id = ?',
+      variables: [Variable.withString(ticketId)],
+    );
+  }
+
+  Future<DateTime?> getNextRetryAt(String ticketId) async {
+    final row = await (_db.select(
+      _db.issues,
+    )..where((t) => t.ticketId.equals(ticketId))).getSingleOrNull();
+    return row?.nextRetryAt;
+  }
+
+  Future<void> setNextRetryAt(String ticketId, DateTime? t) async {
+    await (_db.update(_db.issues)..where((t) => t.ticketId.equals(ticketId)))
+        .write(IssuesCompanion(nextRetryAt: Value(t)));
+  }
+
+  Future<DateTime?> getLastSyncTime() async {
+    final s = await _getPref(_kSyncMeta);
     return s == null ? null : DateTime.tryParse(s);
   }
 
-  Future<void> setLastSyncTime(DateTime t) async {
-    await _prefs.setString(_kSyncMeta, t.toIso8601String());
+  Future<void> setLastSyncTime(DateTime t) =>
+      _setPref(_kSyncMeta, t.toIso8601String());
+
+  // --- Profile (cached mirror) ---
+  UserProfile? _profileCache;
+
+  Future<UserProfile> loadProfile() async {
+    if (_profileCache != null) return _profileCache!;
+    final row = await (_db.select(
+      _db.profile,
+    )..where((t) => t.rowKey.equals('me'))).getSingleOrNull();
+    _profileCache = row == null
+        ? UserProfile()
+        : UserProfile.fromJson(jsonDecode(row.payload) as Map<String, dynamic>);
+    return _profileCache!;
   }
 
-  // --- Profile ---
-  UserProfile getProfile() {
-    final json = _prefs.getString(_kProfile);
-    return json != null
-        ? UserProfile.fromJson(jsonDecode(json) as Map<String, dynamic>)
-        : UserProfile();
-  }
+  UserProfile getProfile() => _profileCache ?? UserProfile();
+
+  Future<void> primeProfile() async => loadProfile();
 
   Future<void> saveProfile(UserProfile p) async {
-    await _prefs.setString(_kProfile, jsonEncode(p.toMap()));
+    _profileCache = p;
+    await _db
+        .into(_db.profile)
+        .insertOnConflictUpdate(
+          ProfileCompanion.insert(rowKey: 'me', payload: jsonEncode(p.toMap())),
+        );
   }
 
   Future<void> addPoints(int pts) async {
-    final p = getProfile()..addPoints(pts);
+    final p = await loadProfile()
+      ..addPoints(pts);
     await saveProfile(p);
   }
 
   Future<void> addBadge(String badge) async {
-    final p = getProfile();
+    final p = await loadProfile();
     p.addBadge(badge);
     await saveProfile(p);
   }
 
-  // --- Language ---
-  String getLanguage() => _prefs.getString(_kLanguage) ?? 'en';
+  // --- Language / draft / ward (sync façade over cached prefs) ---
+  final Map<String, String> _prefCache = {};
 
-  Future<void> setLanguage(String lang) async {
-    await _prefs.setString(_kLanguage, lang);
+  Future<void> primePrefs() async {
+    final rows = await _db.select(_db.prefs).get();
+    for (final r in rows) {
+      _prefCache[r.key] = r.value;
+    }
+    if (!_prefCache.containsKey(_kLanguage)) {
+      _prefCache[_kLanguage] = 'en';
+    }
   }
 
-  // --- Draft ---
+  String getLanguage() => _prefCache[_kLanguage] ?? 'en';
+
+  Future<void> setLanguage(String lang) async {
+    _prefCache[_kLanguage] = lang;
+    await _setPref(_kLanguage, lang);
+  }
+
   Map<String, dynamic>? getDraft() {
-    final json = _prefs.getString(_kDraft);
-    return json != null ? jsonDecode(json) as Map<String, dynamic> : null;
+    final json = _prefCache[_kDraft];
+    return json == null ? null : jsonDecode(json) as Map<String, dynamic>;
   }
 
   Future<void> saveDraft(Map<String, dynamic> draft) async {
-    await _prefs.setString(_kDraft, jsonEncode(draft));
+    final encoded = jsonEncode(draft);
+    _prefCache[_kDraft] = encoded;
+    await _setPref(_kDraft, encoded);
   }
 
   Future<void> clearDraft() async {
-    await _prefs.remove(_kDraft);
+    _prefCache.remove(_kDraft);
+    await (_db.delete(_db.prefs)..where((t) => t.key.equals(_kDraft))).go();
   }
 
-  // --- Ward ---
   Ward? getWard() {
-    final json = _prefs.getString(_kWard);
-    return json != null
-        ? Ward.fromJson(jsonDecode(json) as Map<String, dynamic>)
-        : null;
+    final json = _prefCache[_kWard];
+    return json == null
+        ? null
+        : Ward.fromJson(jsonDecode(json) as Map<String, dynamic>);
   }
 
   Future<void> saveWard(Ward ward) async {
-    await _prefs.setString(_kWard, jsonEncode(ward.toMap()));
+    final encoded = jsonEncode(ward.toMap());
+    _prefCache[_kWard] = encoded;
+    await _setPref(_kWard, encoded);
   }
 
   // --- Seed demo data (Nepal / Kathmandu Ward 12) ---
   Future<void> seedIfEmpty() async {
-    if (_prefs.containsKey(_kReports)) return;
+    await ensureLoaded();
+    if (_cache.isNotEmpty) return;
 
     final now = DateTime.now();
     final demo = [
@@ -313,7 +510,6 @@ class LocalStorage {
         ward: demoWard,
       ),
     );
-    // Seed profile role defaults (local dev only; server claim in prod).
     final seeded = getProfile();
     seeded.badges.addAll(['first_report', 'road_watcher']);
     await saveProfile(seeded);
@@ -323,7 +519,17 @@ class LocalStorage {
   }
 
   Future<void> resetAll() async {
-    await _prefs.clear();
+    await _db.batch((b) {
+      b.deleteAll(_db.issues);
+      b.deleteAll(_db.profile);
+      b.deleteAll(_db.prefs);
+    });
+    _cache = [];
+    _cacheLoaded = true;
+    _profileCache = null;
+    _prefCache.clear();
+    await _setPref(_migratedKey, '1');
+    await _legacy.clear();
     await seedIfEmpty();
   }
 }

@@ -24,7 +24,9 @@ class ReportIssueViewModel extends BaseViewModel {
   Ward? _ward;
   bool _locationLoading = false;
   String? _voiceNote;
-  bool _isRecording = false;
+  // Voice recording intentionally not implemented (no recorder bundled).
+  // Kept for API compat; always false.
+  final bool _isRecording = false;
   int _step = 0;
 
   int get step => _step;
@@ -141,14 +143,10 @@ class ReportIssueViewModel extends BaseViewModel {
     notifyListeners();
   }
 
+  // Voice note: honest stub — no recorder bundled. UI must hide/disable
+  // until a real recorder (e.g. `record` pkg) is integrated. See views.
   void toggleVoiceRecording() {
-    _isRecording = !_isRecording;
-    if (_isRecording) {
-      setError('Recording voice note...');
-    } else {
-      setVoiceNote('Voice note recorded');
-      setError(null);
-    }
+    setError('voice_unavailable');
     notifyListeners();
   }
 
