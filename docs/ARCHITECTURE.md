@@ -110,3 +110,13 @@ User Action → ViewModel → Service → Repository → LocalStorage
 - Docs corrected to measured truth: SETUP (dart-define, flavors, signing, branding blocker), SECURITY + MASVS (evidence table; pinning/auth gaps stated), API (Drift tables, Firestore layout), RUNBOOK, RELEASE-CHECKLIST (Play data-safety answers, target-API verify note), DEPENDENCIES (outdated audit).
 - STE: `tools/ste_check.py` built and run. English guides rewritten imperative/active; measured 100.0% (135 sentences, 0 failing) — replaces fabricated ~82%/~95% in the old report. Nepali guides rewritten to match (same structure/labels). Screenshots from goldens with alt-text note.
 - Remaining blockers (unchanged, honest): real Firebase projects + App Check enforcement, branding assets, physical-device gates, server-side rate-limit write enforcement, osv-scanner in CI.
+
+## Phase 5 (2026-12-12) — security fixes only (scope chosen by owner)
+- Rate limit enforced: `onIssueCreated` deletes the (21st+/day) report and awards no points; points claim made atomic (no double-award on duplicate event delivery).
+- `setUserRole` precedence bug fixed (`!x === true` → explicit unauthenticated/permission-denied checks).
+- `deleteAccount`: chunked batches (was single batch >500 fails), deletes own issues' confirmations subcollections + own confirmations on others' issues (counter decremented), best-effort Storage cleanup under `reports/{uid}/`.
+- Client↔server contract fixed: prod create now sends `reporterUid` + camelCase severity defaults (was: rules denied every create; severity read back as low/0); photo path `issues/{ticketId}/photo.jpg` → `reports/{uid}/{ticketId}/photo.jpg` to match storage.rules (was: catch-all deny). Signed-out prod sync now fails to retry/dead-letter instead of forging uid.
+- Rules: citizen create must carry `severityScore==0`/`severityLevel=='low'` (no forged criticals). Rules tests 5→6, all pass in emulator.
+- CI: added `osv` job (google/osv-scanner-action, blocking), `functions-build` job; fixed rules job (was `npx --prefix` with no firebase-tools installed → now installs firebase-tools@^15). Local osv scan: 26 vulns → bumps/overrides → clean.
+- Gates: analyze clean, format clean, 49 flutter tests pass, 6 rules tests pass, functions `tsc` clean.
+- Remaining blockers (unchanged): real Firebase projects + App Check console enforcement, branding assets (25-byte stubs), physical-device gates, firebase-admin v14 modular migration (v12 pinned + uuid override), live auth providers.

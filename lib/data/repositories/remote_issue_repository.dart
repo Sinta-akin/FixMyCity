@@ -25,24 +25,43 @@ class RemoteIssueRepository {
       _firestore.collection('issues');
 
   /// Upload one local photo (already EXIF-stripped) and return its URL.
-  Future<String> uploadPhoto(String ticketId, File file) async {
-    final ref = _storage.ref('issues/$ticketId/photo.jpg');
+  /// Path must match storage.rules: reports/{uid}/{ticketId}/photo.jpg —
+  /// the uid segment is what authorizes the write. The old
+  /// `issues/{ticketId}/photo.jpg` path was denied by storage.rules
+  /// (catch-all deny) in production.
+  Future<String> uploadPhoto(String uid, String ticketId, File file) async {
+    final ref = _storage.ref('reports/$uid/$ticketId/photo.jpg');
     await ref.putFile(file, SettableMetadata(contentType: 'image/jpeg'));
     return ref.getDownloadURL();
   }
 
   /// Create the remote issue doc. Idempotent: doc id = ticketId, set().
-  /// Server-controlled fields (points/status) are NOT sent beyond defaults.
-  Future<void> uploadIssue(IssueReport issue, {String? photoUrl}) async {
+  /// Server-controlled fields (points/status/severity) are NOT sent beyond
+  /// the zero defaults firestore.rules requires at create; severity is
+  /// computed by the onIssueCreated Cloud Function. Remote field names are
+  /// camelCase to match what functions read/write (severityScore,
+  /// severityLevel, createdAt), with reporterUid == auth uid required by
+  /// rules — omitting it made every prod create fail authorization.
+  Future<void> uploadIssue(
+    IssueReport issue, {
+    required String reporterUid,
+    String? photoUrl,
+  }) async {
     final data = issue.toMap();
     data.remove('photo_path');
     data.remove('resolution_photo_path');
     data.remove('synced_at');
+    data.remove('severity_level');
+    data.remove('severity_score');
+    data.remove('created_at');
     data['photoUrl'] = photoUrl;
     data['category'] = issue.category.name;
     data['status'] = 'submitted';
     data['confirmations'] = 0;
     data['pointsAwarded'] = false;
+    data['severityScore'] = 0;
+    data['severityLevel'] = 'low';
+    data['reporterUid'] = reporterUid;
     data['createdAt'] = Timestamp.fromDate(issue.createdAt);
     if (issue.ward != null) {
       data['wardKey'] =
@@ -99,11 +118,14 @@ extension IssueReportFirestoreX on IssueReport {
         (e) => e.name == d['status'],
         orElse: () => ReportStatus.submitted,
       ),
+      // Functions write camelCase (severityLevel/severityScore); the
+      // snake_case keys were local-only and always read as low/0 remotely.
       severityLevel: SeverityLevel.values.firstWhere(
-        (e) => e.name == d['severity_level'],
+        (e) => e.name == (d['severityLevel'] ?? d['severity_level']),
         orElse: () => SeverityLevel.low,
       ),
-      severityScore: (d['severity_score'] as num?)?.toInt() ?? 0,
+      severityScore:
+          ((d['severityScore'] ?? d['severity_score']) as num?)?.toInt() ?? 0,
       confirmations: (d['confirmations'] as num?)?.toInt() ?? 0,
       photoPath: d['photoUrl'] as String?,
       resolutionPhotoPath: d['resolutionPhotoUrl'] as String?,

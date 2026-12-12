@@ -19,7 +19,20 @@ describe("FixMyStreet rules", () => {
   it("citizen can create own submitted report", async () => {
     const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
     await assertSucceeds(alice.doc("issues/FMS-1").set({
-      reporterUid: "alice", status: "submitted", confirmations: 0, pointsAwarded: false, wardKey: "KMC|Kathmandu|12",
+      reporterUid: "alice", status: "submitted", confirmations: 0, pointsAwarded: false,
+      severityScore: 0, severityLevel: "low", wardKey: "KMC|Kathmandu|12",
+    }));
+  });
+
+  it("citizen cannot forge severity or another reporter's uid on create", async () => {
+    const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
+    await assertFails(alice.doc("issues/FMS-1b").set({
+      reporterUid: "alice", status: "submitted", confirmations: 0, pointsAwarded: false,
+      severityScore: 100, severityLevel: "critical", wardKey: "KMC|Kathmandu|12",
+    }));
+    await assertFails(alice.doc("issues/FMS-1c").set({
+      reporterUid: "bob", status: "submitted", confirmations: 0, pointsAwarded: false,
+      severityScore: 0, severityLevel: "low", wardKey: "KMC|Kathmandu|12",
     }));
   });
 

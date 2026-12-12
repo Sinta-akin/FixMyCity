@@ -4,6 +4,8 @@ import { onDocumentCreated } from "firebase-functions/v2/firestore";
 
 admin.initializeApp();
 const db = admin.firestore();
+const storage = admin.storage();
+const DAILY_REPORT_LIMIT = 20;
 
 const BADGES: Record<string, number> = {
   first_report: 1,
@@ -27,26 +29,46 @@ async function awardPoints(uid: string, delta: number, reason: string) {
   console.log(`points ${reason} uid=${uid} delta=${delta} total=${points}`);
 }
 
-// On issue create: verify severity server-side (deterministic rules), +10 pts.
+// On issue create: rate-limit enforcement, verify severity server-side
+// (deterministic rules), +10 pts (once per ticket; duplicate event delivery
+// must not double-award).
 export const onIssueCreated = onDocumentCreated("issues/{ticketId}", async (event) => {
   const snap = event.data;
   if (!snap) return;
   const data = snap.data();
   const reporterUid = data.reporterUid as string | undefined;
   if (!reporterUid) return;
+  // Rate limit: max DAILY_REPORT_LIMIT reports/user/day. This trigger runs
+  // after the create commits (Firestore rules cannot count), so enforcement
+  // is: over-limit docs are deleted and earn no points. The just-created
+  // doc is included in the count, so the (LIMIT+1)-th report is rejected.
+  const since = admin.firestore.Timestamp.fromMillis(Date.now() - 24 * 60 * 60 * 1000);
+  const countSnap = await db
+    .collection("issues")
+    .where("reporterUid", "==", reporterUid)
+    .where("createdAt", ">=", since)
+    .count()
+    .get();
+  if (countSnap.data().count > DAILY_REPORT_LIMIT) {
+    console.log(`rate_limit uid=${reporterUid} ticket=${event.params.ticketId} count=${countSnap.data().count}`);
+    await snap.ref.delete();
+    return;
+  }
   const score = computeSeverity(data);
   await snap.ref.set(
     { severityScore: score, severityLevel: levelFor(score), updatedAt: admin.firestore.FieldValue.serverTimestamp() },
     { merge: true }
   );
-  await db.runTransaction(async (tx) => {
+  // Claim the reward atomically; only the winner awards points.
+  const claimed = await db.runTransaction(async (tx) => {
     const userRef = db.doc(`users/${reporterUid}`);
     const userSnap = await tx.get(userRef);
-    if (!userSnap.exists) return;
-    if (userSnap.data()?.lastRewardTicketId === event.params.ticketId) return;
+    if (!userSnap.exists) return false;
+    if (userSnap.data()?.lastRewardTicketId === event.params.ticketId) return false;
     tx.set(userRef, { lastRewardTicketId: event.params.ticketId }, { merge: true });
+    return true;
   });
-  await awardPoints(reporterUid, 10, "report_created");
+  if (claimed) await awardPoints(reporterUid, 10, "report_created");
 });
 
 function computeSeverity(d: FirebaseFirestore.DocumentData): number {
@@ -90,7 +112,8 @@ export const confirmIssue = onCall(async (request) => {
 
 // Assign officer role: Admin-only custom claim (callable from admin console SDK).
 export const setUserRole = onCall(async (request) => {
-  if (!request.auth?.token?.admin === true) {
+  if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required");
+  if (request.auth.token.admin !== true) {
     throw new HttpsError("permission-denied", "Admin only");
   }
   const { uid, role, wardKeys } = request.data as { uid: string; role: string; wardKeys?: string[] };
@@ -101,22 +124,59 @@ export const setUserRole = onCall(async (request) => {
 });
 
 // Delete account: auth + firestore + storage (Play requirement).
+// Firestore batches cap at 500 writes and doc delete does not remove
+// subcollections, so: chunk commits, delete confirmations under each own
+// issue, delete own confirmations on others' issues (decrementing their
+// counters), best-effort delete storage objects, then the auth user last.
 export const deleteAccount = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required");
   const uid = request.auth.uid;
-  const batch = db.batch();
   const issues = await db.collection("issues").where("reporterUid", "==", uid).get();
-  issues.docs.forEach((d) => batch.delete(d.ref));
-  batch.delete(db.doc(`users/${uid}`));
-  await batch.commit();
+  const ownTicketIds = issues.docs.map((d) => d.id);
+  const toDelete: FirebaseFirestore.DocumentReference[] = issues.docs.map((d) => d.ref);
+  for (const issue of issues.docs) {
+    const confs = await issue.ref.collection("confirmations").get();
+    confs.docs.forEach((c) => toDelete.push(c.ref));
+  }
+  const myConfirmations = await db.collectionGroup("confirmations").where(admin.firestore.FieldPath.documentId(), "==", uid).get();
+  const confirmDecrement = new Map<string, number>();
+  for (const c of myConfirmations.docs) {
+    const parent = c.ref.parent.parent;
+    if (parent && !ownTicketIds.includes(parent.id)) {
+      toDelete.push(c.ref);
+      confirmDecrement.set(parent.id, (confirmDecrement.get(parent.id) ?? 0) + 1);
+    }
+  }
+  toDelete.push(db.doc(`users/${uid}`));
+  for (let i = 0; i < toDelete.length; i += 450) {
+    const batch = db.batch();
+    toDelete.slice(i, i + 450).forEach((ref) => batch.delete(ref));
+    await batch.commit();
+  }
+  for (const [ticketId, n] of confirmDecrement) {
+    const ref = db.doc(`issues/${ticketId}`);
+    await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return;
+      const next = Math.max(0, ((snap.data()?.confirmations as number) ?? 0) - n);
+      tx.set(ref, { confirmations: next }, { merge: true });
+    });
+  }
+  // Storage objects follow storage.rules layout: reports/{uid}/{ticketId}/photo.jpg
+  // (best-effort: a missing bucket/object must not block account deletion).
+  try {
+    await storage.bucket().deleteFiles({ prefix: `reports/${uid}/` });
+  } catch (e) {
+    console.log(`deleteAccount storage cleanup skipped uid=${uid}: ${e}`);
+  }
   await admin.auth().deleteUser(uid);
   return { ok: true };
 });
 
-// Rate limit helper: max 20 reports/day/user (enforced in onIssueCreated via query count).
+// Rate limit helper: reports/day/user so far (enforcement in onIssueCreated).
 export const dailyReportCount = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Sign in required");
   const since = admin.firestore.Timestamp.fromMillis(Date.now() - 24 * 60 * 60 * 1000);
   const snap = await db.collection("issues").where("reporterUid", "==", request.auth.uid).where("createdAt", ">=", since).count().get();
-  return { count: snap.data().count, limit: 20 };
+  return { count: snap.data().count, limit: DAILY_REPORT_LIMIT };
 });

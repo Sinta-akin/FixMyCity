@@ -52,10 +52,11 @@ rotation runbook (`docs/RUNBOOK.md`).
 - Server: rules constrain create fields (`size() < 30`, defaults for
   `status`, `confirmations`, `pointsAwarded`); officer updates use
   `affectedKeys().hasOnly([...])`; Storage enforces type + size.
-- Rate limit: `dailyReportCount` callable exposes count/limit (20/day);
-  enforcement inside `onIssueCreated` is a documented follow-up —
-  the create path does not yet reject over-limit writes. Do not claim
-  server-side rate limiting until that lands.
+- Rate limit: `onIssueCreated` enforces 20 reports/day/user (Phase 5):
+  the (limit+1)-th create within 24h is deleted by the trigger and earns
+  no points. `dailyReportCount` exposes count/limit to the client.
+  Limitation: deletion happens after commit, so an over-limit report is
+  briefly visible until the trigger runs.
 
 ## Privacy
 
@@ -72,15 +73,19 @@ rotation runbook (`docs/RUNBOOK.md`).
 - `flutter pub outdated` run Phase 4: direct deps current except
   bounded majors (flutter_map 7→8, flutter_riverpod 2→3, latlong2
   0.9→0.10 blocked by constraints). Recorded in `docs/DEPENDENCIES.md`.
-- `osv-scanner` / `dart pub audit`: not installed in this environment;
-  CI secret scan (gitleaks) is enforced. Run osv-scanner in CI before
-  claiming clean audits — currently a documented gap.
+- `osv-scanner` (Phase 5): CI job scans `pubspec.lock`,
+  `functions/package-lock.json`, `test/rules/package-lock.json`; local
+  run 2026-12-12: 26 vulns found → fixed (dep bumps + npm `overrides`
+  for `uuid`/`glob`/`minimatch`) → rescan clean. `dart pub audit`: not
+  run (no stable equivalent wired); Pub deps covered by osv-scan.
 
 ## Honest Gaps (do not paper over)
 
 1. Real Firebase projects per flavor do not exist yet; App Check
    enforcement and Play Integrity are console-side unverified.
 2. OTP phone sign-in is behind a flag and not wired to a provider.
-3. Server-side daily rate-limit enforcement incomplete (see above).
+3. ~~Server-side daily rate-limit enforcement incomplete~~ — fixed
+   Phase 5 (see Input Validation). firebase-admin v14 modular-API
+   migration still pending (v12 pinned; uuid override until then).
 4. No certificate pinning (documented trade-off).
 5. Branding assets are stubs — release blocked (see SETUP.md).

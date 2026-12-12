@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:fixmycity/core/config.dart';
 import 'package:fixmycity/core/services/image_service.dart';
@@ -26,11 +27,21 @@ class SyncRepository {
     ImageService? images,
     Future<bool> Function()? isOnlineOverride,
     Duration Function(int attempt)? backoffOverride,
+    Future<String?> Function()? uidProvider,
   }) : _upload = upload,
        _remote = remote,
        _images = images ?? const ImageService(),
        _isOnlineOverride = isOnlineOverride,
-       _backoffOverride = backoffOverride;
+       _backoffOverride = backoffOverride,
+       _uidProvider =
+           uidProvider ??
+           (() async {
+             try {
+               return FirebaseAuth.instance.currentUser?.uid;
+             } on FirebaseException {
+               return null;
+             }
+           });
 
   final IssueRepository _issues;
   final LocalStorage _storage;
@@ -39,6 +50,10 @@ class SyncRepository {
   final ImageService _images;
   final Future<bool> Function()? _isOnlineOverride;
   final Duration Function(int attempt)? _backoffOverride;
+  // Prod create requires reporterUid == auth uid (firestore.rules) and the
+  // photo path embeds the uid (storage.rules). Signed-out prod sync must
+  // fail (retry → dead-letter), never forge a uid.
+  final Future<String?> Function() _uidProvider;
 
   static const int maxRetries = 5;
 
@@ -60,6 +75,10 @@ class SyncRepository {
 
   Future<void> _defaultUpload(String ticketId) async {
     if (!hasFirebaseConfig) return; // Demo: local mark = synced.
+    final uid = await _uidProvider();
+    if (uid == null || uid.isEmpty) {
+      throw StateError('Cannot sync $ticketId: no signed-in user');
+    }
     final remote = _remote ?? RemoteIssueRepository();
     final issue = _issues.getIssue(ticketId);
     if (issue == null) throw StateError('Issue $ticketId not found');
@@ -68,10 +87,10 @@ class SyncRepository {
     if (path != null && !path.startsWith('assets/')) {
       final cleaned = await _images.compressAndStripExif(path);
       if (cleaned != null) {
-        photoUrl = await remote.uploadPhoto(ticketId, File(cleaned.path));
+        photoUrl = await remote.uploadPhoto(uid, ticketId, File(cleaned.path));
       }
     }
-    await remote.uploadIssue(issue, photoUrl: photoUrl);
+    await remote.uploadIssue(issue, reporterUid: uid, photoUrl: photoUrl);
   }
 
   /// Process pending queue. Returns number successfully synced.
