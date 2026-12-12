@@ -23,11 +23,9 @@ final ThemeData fixMyStreetLightTheme = ThemeData(
     onTertiary: Color(0xFFFFFFFF),
     error: Color(0xFFFF3B30),          // Crimson
     onError: Color(0xFFFFFFFF),
-    background: Color(0xFFF6F8F7),     // Off-white canvas
-    onBackground: Color(0xFF181D19),
-    surface: Color(0xFFFFFFFF),        // Pure white card
+    surface: Color(0xFFF6F8F7),        // Off-white canvas
     onSurface: Color(0xFF181D19),
-    surfaceVariant: Color(0xFFDAE5DA),
+    surfaceContainerHighest: Color(0xFFDAE5DA),
     onSurfaceVariant: Color(0xFF3F4941),
     outline: Color(0xFF6F7A70),        // Hairline border
     outlineVariant: Color(0xFFBEC9BF),
@@ -125,7 +123,7 @@ final ThemeData fixMyStreetLightTheme = ThemeData(
     labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
     secondaryLabelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    shape: StadiumBorder(side: BorderSide(color: Color(0x0D000000), width: 0.5)),
+    shape: StadiumBorder(side: BorderSide(color: Color(0xFF0D000000), width: 0.5)),
   ),
 );
 
@@ -148,14 +146,12 @@ final ThemeData fixMyStreetDarkTheme = ThemeData(
     onTertiary: Color(0xFF000000),
     error: Color(0xFFFF3B30),
     onError: Color(0xFFFFFFFF),
-    background: Color(0xFF000000),
-    onBackground: Color(0xFFF5F5F7),
     surface: Color(0xFF1C1C1E),
     onSurface: Color(0xFFF5F5F7),
-    surfaceVariant: Color(0xFF2C2C2E),
+    surfaceContainerHighest: Color(0xFF2C2C2E),
     onSurfaceVariant: Color(0xFF8E8E93),
-    outline: Color(0x3A3A3C),
-    outlineVariant: Color(0x4A4A4C),
+    outline: Color(0xFF3A3A3C),
+    outlineVariant: Color(0xFF4A4A4C),
     inverseSurface: Color(0xFFF5F5F7),
     onInverseSurface: Color(0xFF0D0D0F),
     inversePrimary: Color(0xFF3A9AFF),
@@ -163,7 +159,7 @@ final ThemeData fixMyStreetDarkTheme = ThemeData(
   ),
   scaffoldBackgroundColor: const Color(0xFF000000),
   cardColor: const Color(0xFF1C1C1E),
-  dividerColor: const Color(0x3A3A3C),
+  dividerColor: const Color(0xFF3A3A3C),
   fontFamily: 'Inter',
   textTheme: const TextTheme(
     displayLarge: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.5),
@@ -211,11 +207,11 @@ final ThemeData fixMyStreetDarkTheme = ThemeData(
     contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0x4A4A4C), width: 0.5),
+      borderSide: const BorderSide(color: Color(0xFF4A4A4C), width: 0.5),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0x4A4A4C), width: 0.5),
+      borderSide: const BorderSide(color: Color(0xFF4A4A4C), width: 0.5),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(12),
@@ -229,7 +225,7 @@ final ThemeData fixMyStreetDarkTheme = ThemeData(
     shadowColor: Colors.transparent,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(16),
-      side: const BorderSide(color: Color(0x3A3A3C), width: 0.5),
+      side: const BorderSide(color: Color(0xFF3A3A3C), width: 0.5),
     ),
     margin: EdgeInsets.zero,
   ),
@@ -250,6 +246,6 @@ final ThemeData fixMyStreetDarkTheme = ThemeData(
     labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
     secondaryLabelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    shape: StadiumBorder(side: BorderSide(color: Color(0x4A4A4C), width: 0.5)),
+    shape: StadiumBorder(side: BorderSide(color: Color(0xFF4A4A4C), width: 0.5)),
   ),
 );

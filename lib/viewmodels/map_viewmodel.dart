@@ -15,7 +15,7 @@ class MapViewModel extends BaseViewModel {
   bool _showResolved = true;
   bool _showCriticalOnly = false;
   LatLng? _center;
-  double _zoom = 15.0;
+  final double _zoom = 15.0;
 
   List<IssueReport> get issues => _issues;
   IssueCategory? get categoryFilter => _categoryFilter;

@@ -86,7 +86,7 @@ class _MapViewState extends State<MapView> {
                       ),
                     ],
                   );
-                }).toList(),
+                }),
               ],
             ),
           // Filter chips overlay

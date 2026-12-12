@@ -20,7 +20,7 @@ class ReportIssueView extends StatefulWidget {
 
 class _ReportIssueViewState extends State<ReportIssueView> {
   late final ReportIssueViewModel _vm;
-  int _step = 0; // 0=photo, 1=location, 2=category
+  final int _step = 0; // 0=photo, 1=location, 2=category
 
   @override
   void initState() {
@@ -79,9 +79,9 @@ class _ReportIssueViewState extends State<ReportIssueView> {
               ),
             ),
             Expanded(
-              child: _step == 0 ? _PhotoStep(l10n: l10n)
-              : _step == 1 ? _LocationStep(l10n: l10n)
-              : _CategoryStep(l10n: l10n),
+              child: _step == 0 ? _photoStep(l10n: l10n)
+              : _step == 1 ? _locationStep(l10n: l10n)
+              : _categoryStep(l10n: l10n),
             ),
             // Submit bar (always visible on last step)
             if (_step == 2)
@@ -109,7 +109,7 @@ class _ReportIssueViewState extends State<ReportIssueView> {
     );
   }
 
-  Widget _PhotoStep({required AppLocalizations l10n}) {
+  Widget _photoStep({required AppLocalizations l10n}) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -201,7 +201,7 @@ class _ReportIssueViewState extends State<ReportIssueView> {
     );
   }
 
-  Widget _LocationStep({required AppLocalizations l10n}) {
+  Widget _locationStep({required AppLocalizations l10n}) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -298,7 +298,7 @@ class _ReportIssueViewState extends State<ReportIssueView> {
     );
   }
 
-  Widget _CategoryStep({required AppLocalizations l10n}) {
+  Widget _categoryStep({required AppLocalizations l10n}) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(

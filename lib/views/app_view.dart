@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
 import 'package:fixmycity/core/theme.dart';
+import 'package:fixmycity/core/routes.dart';
 import 'package:fixmycity/views/splash_view.dart';
 import 'package:fixmycity/data/repositories/local_storage.dart';
 
@@ -39,6 +40,8 @@ class _AppViewState extends State<AppView> {
         AppLocalizations.delegate,
       ],
       supportedLocales: const [Locale('en'), Locale('ne')],
+      onGenerateRoute: RouteGenerator.generateRoute,
+      initialRoute: Routes.home,
       home: const SplashView(),
     );
   }
