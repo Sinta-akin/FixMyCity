@@ -64,11 +64,15 @@ class _MapViewState extends State<MapView> {
                 },
               ),
               children: [
-                TileLayer(
-                  urlTemplate: tileUrlTemplate,
-                  userAgentPackageName: 'com.fixmystreet.fixmystreet',
-                  additionalOptions: {'attribution': tileAttribution},
-                ),
+                if (tileUrlTemplateOrNull != null)
+                  TileLayer(
+                    urlTemplate: tileUrlTemplateOrNull!,
+                    userAgentPackageName: 'com.fixmystreet.fixmystreet',
+                    additionalOptions: {'attribution': tileAttribution},
+                  )
+                else
+                  // Prod misconfig: no tiles instead of hammering OSM.
+                  const ColoredBox(color: Color(0xFFE8ECEF)),
                 ..._vm.visibleIssues.map((issue) {
                   final pos = LatLng(
                     issue.location.latitude,

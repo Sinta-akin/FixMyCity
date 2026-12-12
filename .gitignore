@@ -72,6 +72,8 @@ fixmystreet_PRD.pdf
 # Phase 2
 functions/node_modules/
 functions/lib/
+/android/build/
+functions/lib/
 test/rules/node_modules/
 .firebase/
 firebase-debug.log

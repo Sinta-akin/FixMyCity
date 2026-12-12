@@ -1,137 +1,153 @@
-# FixMyStreet Nepal — User Guide (Citizen)
+# FixMyCity — Citizen Guide
 
-## Overview
+## Introduction
 
-FixMyStreet Nepal helps Nepali citizens report civic issues to local authorities.
+FixMyCity helps you report civic problems in your ward.
+Use the app to send a photo and a location to the ward office.
+You can track each report until an officer resolves the problem.
+You earn points for each report that you submit.
+You earn points when you confirm a report from another citizen.
 
----
+## Install the App
 
-## Getting Started
+1. Download **FixMyCity** from Google Play.
+2. Open the app.
+3. Read and accept the **Privacy Policy**.
 
-### Install the App
+## Select a Language
 
-1. Download from Google Play Store
-2. Open the app
-3. Accept privacy policy
+1. Open the **Profile** screen.
+2. Tap **Language**.
+3. Tap **English** or **नेपाली**.
 
-### Choose Language
+The app saves your language choice on the device.
+The app uses your choice at the next start.
 
-- Tap **Language** on Profile screen
-- Select **English** or **नेपाली**
+## Report an Issue
 
----
+### Warning
 
-## Reporting an Issue
+Do not enter private information in the description.
 
-### Step 1: Take Photo
+### Step 1: Add a Photo
 
-1. Tap **Report Issue** on Home screen
-2. Tap **Take Photo** or **Gallery**
-3. Snap photo of the issue
-4. Tap **Next**
+1. Tap **Report Issue** on the **Home** screen.
+2. Tap **Take Photo** to use the camera.
+3. Tap **Gallery** to select an existing photo.
+4. Tap **Next**.
 
-### Step 2: Location
+### Step 2: Confirm the Location
 
-1. Tap **Use My Location** to auto-detect
-2. Or tap **Change Location** to pick on map
-3. Enter landmark if helpful
-4. Select your **Ward**
-5. Tap **Next**
+1. Tap **Use My Location**.
+2. Correct the address or the landmark if the address is wrong.
+3. Select your **Ward** if the ward is wrong.
+4. Tap **Next**.
 
-### Step 3: Select Category
+Global Positioning System (GPS) gives the coordinates.
+The app stores only the coordinates that you confirm.
 
-1. Choose issue type from grid:
-   - Pothole/footpath
-   - Garbage/dustbin
-   - Drainage/clogging
-   - Water leak
-   - Streetlight
-   - Park/safety
-   - Other
-2. Review severity estimate
-3. Tap **Submit**
+### Step 3: Select a Category
 
----
+1. Tap one category.
+2. Read the **Estimated priority** value.
+3. Enter a short description if you want.
+4. Tap **Submit Report**.
 
-## Tracking Your Report
+The app shows the ticket ID after the submission.
+Keep the ticket ID. Use the ticket ID to track the report.
 
-### View Status
+## Track a Report
 
-1. Go to **My Reports**
-2. Find your report by ticket ID
-3. Check status chip:
-   - **Submitted** — Awaiting verification
-   - **Verified** — Assigned to crew
-   - **In Progress** — Crew working
-   - **Resolved** — Fixed
+1. Open **My Reports**.
+2. Tap a report to open the detail screen.
+3. Read the **Resolution Timeline** to see the status.
 
-### Confirm Issue
+Status values:
 
-1. Open issue detail
-2. Tap **I confirm too** (one per user)
-3. This boosts priority
+- **Submitted** means the office has not verified the report.
+- **Verified** means the office has assigned the report to a crew.
+- **Assigned** means a crew has the report.
+- **In Progress** means the crew works on the problem.
+- **Resolved** means the crew has fixed the problem.
 
----
+**Pending Sync** means the app has not uploaded the report.
 
-## Officer Communication
+## Confirm an Issue
 
-### Call Ward Officer
+1. Open an issue from another citizen.
+2. Tap **I confirm too**.
+3. Read the confirmation message.
 
-1. Open issue detail
-2. Tap **Call Ward Officer**
-3. Use dialer to call
+You can confirm an issue one time only.
+The server rejects a second confirmation from the same account.
 
-### Share via WhatsApp
+## Contact the Ward Office
 
-1. Open issue detail
-2. Tap **Share**
-3. Select WhatsApp contact
+### Warning
 
----
+The app uses the device dialer for calls.
+Mobile charges can apply for the call.
 
-## Profile & Settings
+1. Open the issue detail screen.
+2. Tap **Call Ward Office**.
+3. Confirm the call in the dialer.
 
-### Points & Badges
+The app opens **WhatsApp** only if the ward number exists.
+The app hides the WhatsApp button if the number does not exist.
 
-- Earn points for reports and confirmations
-- Badges unlock at thresholds
-- View on Profile screen
+## Profile, Points, and Badges
 
-### Dark Mode
+1. Open **Profile**.
+2. Read your points and your badges.
+3. Open **Ward Leaderboard** to compare points in your ward.
 
-1. Tap **Dark Mode** toggle
-2. System follows system setting
+The server awards points and badges.
+The app cannot change points or badges on the device.
 
-### Switch Roles
+## Settings
 
-- Tap **Switch to Officer Mode**
-- Only if server grants officer claim
+1. Open **Profile**.
+2. Tap **Settings**.
+3. Set **Dark Mode** to on or off.
+4. Set **Nepali numerals** to on or off.
+5. Set **Bikram Sambat dates** to on or off.
 
----
+## Export Data and Delete the Account
+
+1. Open **Settings**.
+2. Tap **Export my data** to download your data.
+3. Tap **Delete account** to delete the account and the local data.
 
 ## Troubleshooting
 
-### Offline Mode
+### No Connection
 
-- Reports save locally
-- Upload when online
-- Check **Pending Sync** on Profile
+The app saves the report on the device.
+The app uploads the report when the connection returns.
+Open **My Reports** and check the **Pending Sync** tab.
+Tap **Retry sync** if the upload does not start.
 
 ### GPS Unavailable
 
-- Manually select ward on map
-- Enter landmark for accuracy
+1. Select the ward manually.
+2. Enter a landmark near the problem.
+3. Tap **Next**.
 
 ### Upload Failed
 
-- Check connectivity
-- Compress photo size
-- Retry from My Reports
+1. Connect to a network.
+2. Open **My Reports**.
+3. Tap **Retry sync**.
 
----
+### Permission Denied
+
+1. Tap **Open Settings**.
+2. Allow location access for **FixMyCity**.
+3. Return to the app and continue.
 
 ## Privacy
 
-- Location only collected during reporting
-- Photos stored encrypted
-- Account deletion available in Settings
+The app collects location only during a report.
+The app removes device metadata from photos before upload.
+The app uploads only the location that you confirm.
+Read the **Privacy Policy** in **Settings** for the full text.

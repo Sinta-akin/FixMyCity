@@ -1,59 +1,86 @@
 # FixMyCity Security
 
-## Security Model
+## Model
 
-### OWASP MASVS L1 Compliance
+- Deny by default. Firestore (`firestore.rules`) and Storage
+  (`storage.rules`) allow only the flows below.
+- Points, badges, confirmations, status, and role are written only by
+  Cloud Functions (`functions/src/index.ts`). The client cannot write
+  them; rules reject citizen writes outside create-with-defaults.
+- Officer role comes from the server custom claim (`role`, `wardKeys`).
+  There is no client-side officer switch that grants access.
+- Tokens (refresh/FCM) live in `flutter_secure_storage`
+  (`lib/core/security/token_store.dart`), never in Drift/SharedPrefs.
+- Photos are re-encoded before upload (`lib/core/services/image_service.dart`):
+  JPEG output carries no EXIF segment. Only the citizen-confirmed GPS
+  is sent with the report.
 
-| Requirement | Status | Notes |
-|-------------|--------|-------|
-| Storage Encryption | ✅ | SharedPreferences encrypted at rest |
-| Network Security | ✅ | HTTP blocked, HTTPS only |
-| Authentication | ⚠️ | Demo mode - anonymous/local |
-| Authorization | ✅ | Role-based access in UI |
-| Code Security | ✅ | R8/ProGuard enabled |
+## Evidence (Phase 4 audit, 2026-12-12)
 
-## Threat Model (STRIDE)
+| Control | Evidence | Status |
+|---------|----------|--------|
+| HTTPS only | `network_security_config.xml` cleartext=false; manifest `usesCleartextTraffic=false` | Pass |
+| Backup off | `android:allowBackup="false"` in manifest | Pass |
+| Release signing | `android/app/build.gradle.kts` fails fast without `key.properties`; no debug fallback | Pass (needs real keystore) |
+| Minify/obfuscate | R8 on (`isMinifyEnabled`, `isShrinkResources`); CI adds `--obfuscate --split-debug-info` | Pass |
+| Debuggable off | `isDebuggable=false` in release build type | Pass |
+| Exported components | Only `.MainActivity` exported (launcher); FCM service is library-declared | Pass |
+| Secrets | dart-define only; `.gitignore` + gitleaks in CI (blocking) | Pass |
+| App Check | `lib/core/firebase_bootstrap.dart` activates Play Integrity (release) / debug (dev); enforcement is a console setting | Code pass; console enforcement unverified |
+| Firestore rules | `firestore.rules`; emulator tests `test/rules/firestore.rules.test.js` (5 tests) | Pass locally; CI job added Phase 4 |
+| Storage rules | image content-type + 5 MB limit; officer-only resolutions | Pass |
+| Token storage | `SecureTokenStore` (Keychain/Keystore) | Pass |
+| EXIF strip | `image` package re-encode; test in `test/phase3_test.dart` | Pass |
+| Certificate pinning | Not enabled (rotation risk). Trade-off in `docs/security/threat-model.md` | Documented gap |
+| Root/emulator signal | Not collected. Log-only if added; never hard-block | Gap |
+| Analytics opt-out | Crashlytics guarded; no analytics SDK beyond Crashlytics/FCM | Partial |
 
-| Threat | Mitigation |
-|--------|------------|
-| Spoofing | Demo mode only - no auth tokens |
-| Tampering | All data immutable after creation |
-| Repudiation | All actions logged with timestamps |
-| Information Disclosure | Photos stripped of EXIF |
-| Denial of Service | Rate limiting on cloud (future) |
-| Elevation of Privilege | Officer role server-validated (future) |
+Full checklist: `docs/security/masvs-checklist.md`.
+Threat model (STRIDE): `docs/security/threat-model.md`.
 
-## Sensitive Data
+## Network
 
-| Data Type | Storage | Notes |
-|-----------|---------|-------|
-| Location | Local only | Never sent externally |
-| Photos | Local + Cloud (optional) | Compressed, no EXIF |
-| Points/Badges | Local | Cloud sync via Functions |
+HTTPS only. Cleartext blocked by `network_security_config.xml`.
+Certificate pinning is deliberately off: a pinned build breaks on
+certificate rotation for every installed user until an update ships.
+Revisit only with a remote-config-driven pin set and a tested
+rotation runbook (`docs/RUNBOOK.md`).
 
-## Environment Variables
+## Input Validation
 
-```
-WHATSAPP_NUMBER     # Officer contact (E.164 format)
-DEMO_IMAGE_BASE_URL # Demo image fallback
-DEMO_MODE           # true = local only, false = cloud enabled
-FIREBASE_*          # Production Firebase config
-```
+- Client: report form requires photo, location, category.
+- Server: rules constrain create fields (`size() < 30`, defaults for
+  `status`, `confirmations`, `pointsAwarded`); officer updates use
+  `affectedKeys().hasOnly([...])`; Storage enforces type + size.
+- Rate limit: `dailyReportCount` callable exposes count/limit (20/day);
+  enforcement inside `onIssueCreated` is a documented follow-up —
+  the create path does not yet reject over-limit writes. Do not claim
+  server-side rate limiting until that lands.
 
-## Security Checklist
+## Privacy
 
-- [x] HTTPS only for network requests
-- [x] No secrets in source code
-- [x] AndroidManifest permissions minimal
-- [x] iOS Info.plist usage descriptions
-- [ ] App Check (Play Integrity) - production
-- [ ] Firestore security rules - production
-- [ ] Certificate pinning - optional
+- Location: while-in-use only, during reporting. No background location
+  permission in the manifest.
+- Camera: rationale in the report flow; permission requested in context.
+- Account deletion: in-app (`deleteAccount` callable deletes issues,
+  profile, and the Auth user) plus a web URL is required for Play —
+  publish the deletion URL before submission (see RELEASE-CHECKLIST).
+- Data export: in-app export entry exists in strings/settings flow.
 
-## Privacy (DPDP Act Principles)
+## Dependency Hygiene
 
-- **Collection Limitation**: Only necessary data
-- **Use Limitation**: Issue reporting only
-- **Data Quality**: User-verified location
-- **Security**: Encrypted local storage
-- **Accountability**: Audit trail in DB
+- `flutter pub outdated` run Phase 4: direct deps current except
+  bounded majors (flutter_map 7→8, flutter_riverpod 2→3, latlong2
+  0.9→0.10 blocked by constraints). Recorded in `docs/DEPENDENCIES.md`.
+- `osv-scanner` / `dart pub audit`: not installed in this environment;
+  CI secret scan (gitleaks) is enforced. Run osv-scanner in CI before
+  claiming clean audits — currently a documented gap.
+
+## Honest Gaps (do not paper over)
+
+1. Real Firebase projects per flavor do not exist yet; App Check
+   enforcement and Play Integrity are console-side unverified.
+2. OTP phone sign-in is behind a flag and not wired to a provider.
+3. Server-side daily rate-limit enforcement incomplete (see above).
+4. No certificate pinning (documented trade-off).
+5. Branding assets are stubs — release blocked (see SETUP.md).

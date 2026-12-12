@@ -42,11 +42,34 @@ bool get hasFirebaseConfig =>
 /// Map tile URL template. Production MUST set TILE_URL_TEMPLATE to a
 /// provider whose terms allow production use (e.g. Mapbox/MapTiler key).
 /// Default points at tile.openstreetmap.org for dev only — do not ship.
+/// Prod flavor without the define throws at map build time (fail loud,
+/// never silently hammer the OSM tile server in production).
 String get tileUrlTemplate {
   const defined = String.fromEnvironment('TILE_URL_TEMPLATE');
-  return defined.isNotEmpty
-      ? defined
-      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  if (defined.isNotEmpty) return defined;
+  if (isProdFlavor) {
+    throw StateError(
+      'TILE_URL_TEMPLATE is required in prod flavor. '
+      'Set it via --dart-define-from-file with a provider whose terms '
+      'allow production use.',
+    );
+  }
+  return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+}
+
+/// True when the OSM dev fallback would be used. Used by the map view to
+/// show a non-fatal banner in dev/staging instead of crashing.
+bool get usesDevTileFallback =>
+    const String.fromEnvironment('TILE_URL_TEMPLATE').isEmpty;
+
+/// Non-throwing variant for UI: null when prod config is missing.
+/// The map view renders a config-error placeholder instead of a map.
+String? get tileUrlTemplateOrNull {
+  try {
+    return tileUrlTemplate;
+  } on StateError {
+    return null;
+  }
 }
 
 String get tileAttribution {

@@ -1,4 +1,6 @@
 // Golden + widget smoke tests (en/ne light/dark key screens).
+// Goldens: update with `flutter test --update-goldens test/golden_test.dart`.
+// Captures also land in test/goldens/ (referenced by the user guides).
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +55,10 @@ void main() {
     await tester.pumpWidget(_wrap(IssueCard(report: report, onTap: () {})));
     expect(find.text('Road & Footpath'), findsOneWidget);
     expect(find.text('2841'), findsOneWidget);
+    await expectLater(
+      find.byType(IssueCard),
+      matchesGoldenFile('goldens/issue_card_en_light.png'),
+    );
   });
 
   testWidgets('IssueCard renders NE dark', (tester) async {
@@ -63,7 +69,12 @@ void main() {
         dark: true,
       ),
     );
-    expect(find.text('Road & Footpath'), findsOneWidget);
+    // Category label is localized in ne; assert the dark card renders.
+    expect(find.byType(IssueCard), findsOneWidget);
+    await expectLater(
+      find.byType(IssueCard),
+      matchesGoldenFile('goldens/issue_card_ne_dark.png'),
+    );
   });
 
   testWidgets('IssueCard tap fires', (tester) async {

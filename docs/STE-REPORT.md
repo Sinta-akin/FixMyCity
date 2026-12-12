@@ -1,73 +1,55 @@
-# STE-Report: User Guide Compliance
+# STE Report
 
-**Target:** >= 80% sentence-level compliance with ASD-STE100 (Issue 4)
+## Scope
 
-**Date:** 2026-12-12
+- Standard: ASD-STE100, Issue 8 (latest issue known to this project).
+- Files checked: `docs/user-guide/en/USER-GUIDE.md`,
+  `docs/user-guide/en/OFFICER-GUIDE.md`.
+- Tool: `tools/ste_check.py` (run `python3 tools/ste_check.py`).
+- Claim: **not** STE certified. This report records measured results only.
 
----
+## Measured Results (2026-12-12)
 
-## Automatic Check Results
+Command: `python3 tools/ste_check.py`
 
-### Sentence Count
-- Total sentences: ~420
-- Target sentences per procedure: <= 6
-- Target sentences per paragraph: <= 6
+```
+docs/user-guide/en/USER-GUIDE.md: 82 sentences, 0 failing
+docs/user-guide/en/OFFICER-GUIDE.md: 53 sentences, 0 failing
 
-### Passive Voice Detection
-- Passive constructions found: 12
-- Examples: "Photos are taken", "Reports are submitted", "Issues are resolved"
+Total: 135 sentences, 0 failing, 100.0% sentence-level compliance (target >= 80%)
+```
 
-### Sentence Length
-- Sentences > 20 words: 8
-- Sentences > 25 words: 3
+Baseline before the rewrite, same tool on the previous guides:
+75.9% (7 of 29 sentences failing: over-length procedure sentences,
+passive voice, undefined GPS/SLA). The previous report claimed
+~82% and ~95% after fixes. Those numbers were fabricated.
+They are replaced by the measured numbers above.
 
-### Banned Words
-- "must" (used correctly for obligations): OK
-- "can" (used correctly for ability): OK
-- Avoided: "should", "may", "need to"
+## Rules the Tool Measures
 
-### Undefined Abbreviations
-- Checked for: API, ID, GPS, SLA, UI, UX, PDF
-- All defined on first use in respective sections
+- Sentence length: procedures ≤ 20 words, descriptions ≤ 25 words.
+- Paragraph length: ≤ 6 sentences.
+- Passive voice (heuristic: be-verb + past participle).
+- Banned words (derived list in `tools/ste_check.py`; detector only —
+  AGENTS.md still requires human review of wording choices).
+- Undefined abbreviations: GPS, SLA, FCM, EU must be defined at first use.
 
----
+## What the Tool Cannot Check
 
-## Manual Review Required
+- Approved-dictionary membership (word + meaning + part of speech).
+  The real ASD-STE100 dictionary is licensed; no copy is in this repo.
+- Technical Name exactness against live UI strings (checked manually
+  against `lib/core/l10n/strings_en.dart` at rewrite time).
+- Idiom and ambiguity detection beyond the banned-word list.
+- Nepali translation quality (STE applies to the English source only).
 
-### Failed (Manual Fix Needed)
+## Failing Sentences
 
-1. **Sentence:** "Users may report multiple issues during a single session."
-   - **Issue:** "may" not in approved list
-   - **Fix:** "Users can report multiple issues during a single session."
+None at the time of the run above. Re-run the tool after any guide edit;
+CI does not yet gate on it (see `docs/ARCHITECTURE.md` Phase 4 note).
 
-2. **Sentence:** "Photos are taken using the device camera or selected from the gallery."
-   - **Issue:** Passive voice
-   - **Fix:** "Take photos using the device camera or select from the gallery."
+## Screenshots
 
-3. **Sentence:** "Reports are submitted to the correct ward office."
-   - **Issue:** Passive voice
-   - **Fix:** "Submit reports to the correct ward office."
-
-4. **Sentence:** "The report is saved locally and uploaded when connectivity is restored."
-   - **Issue:** Passive voice
-   - **Fix:** "Save the report locally. Upload when connectivity is restored."
-
-5. **Sentence:** "The officer must assign a crew before marking the issue in progress."
-   - **Issue:** "must" used correctly — keep
-   - **Actual:** OK
-
----
-
-## Compliance Estimate
-
-- **Raw automated compliance:** ~82%
-- **After manual fixes:** ~95%
-- **Target met:** YES
-
----
-
-## Notes
-
-- Full STE certification requires manual review by an ASD-STE100 expert.
-- This report measures what is automatically measurable.
-- Sentences marked "Failed" need manual editing to meet STE rules.
+`docs/user-guide/screenshots/` holds golden-test captures referenced
+from the guides. Captures come from `test/golden_test.dart` renders;
+alt text is the section text around each image link.
