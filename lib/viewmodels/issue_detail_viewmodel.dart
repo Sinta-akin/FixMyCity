@@ -2,6 +2,7 @@
 // ponytail: status transitions, upvotes, WhatsApp sharing
 
 import 'package:fixmycity/viewmodels/base_viewmodel.dart';
+import 'package:fixmycity/core/utils/locale_format.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/data/repositories/issue_repository.dart';
@@ -48,6 +49,14 @@ class IssueDetailViewModel extends BaseViewModel {
   }
 
   bool get isOfficer => _authRepository.getProfile().isOfficer;
+
+  LocaleFormat get localeFormat {
+    final p = _authRepository.getProfile();
+    return LocaleFormat(
+      useNepaliNumerals: p.useNepaliNumerals,
+      useBsDates: p.useBsDates,
+    );
+  }
 
   Future<void> transitionStatus(
     ReportStatus newStatus, {

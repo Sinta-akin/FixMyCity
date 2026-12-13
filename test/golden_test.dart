@@ -6,7 +6,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fixmycity/core/theme.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
+import 'package:fixmycity/core/utils/locale_format.dart';
 import 'package:fixmycity/widgets/issue_card.dart';
+import 'package:fixmycity/widgets/status_timeline.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/data/models/location.dart';
 import 'package:fixmycity/data/repositories/local_storage.dart';
@@ -84,5 +86,50 @@ void main() {
     );
     await tester.tap(find.byType(IssueCard));
     expect(tapped, isTrue);
+  });
+
+  // Phase 8: StatusTimeline is the absolute-date surface. Golden it in
+  // en/ne × light/dark with Nepali numerals + BS dates ON, so the
+  // formatter is visually pinned, not just unit-tested.
+  const bsFormat = LocaleFormat(useNepaliNumerals: true, useBsDates: true);
+
+  testWidgets('StatusTimeline EN light BS+numerals', (tester) async {
+    final l10n = AppLocalizations(const Locale('en'));
+    await tester.pumpWidget(
+      _wrap(
+        StatusTimeline(report: report, l10n: l10n, format: bsFormat),
+        dark: false,
+      ),
+    );
+    await expectLater(
+      find.byType(StatusTimeline),
+      matchesGoldenFile('goldens/timeline_en_light_bs.png'),
+    );
+  });
+
+  testWidgets('StatusTimeline NE dark BS+numerals', (tester) async {
+    final l10n = AppLocalizations(const Locale('ne'));
+    await tester.pumpWidget(
+      _wrap(
+        StatusTimeline(report: report, l10n: l10n, format: bsFormat),
+        locale: const Locale('ne'),
+        dark: true,
+      ),
+    );
+    await expectLater(
+      find.byType(StatusTimeline),
+      matchesGoldenFile('goldens/timeline_ne_dark_bs.png'),
+    );
+  });
+
+  testWidgets('StatusTimeline EN dark gregorian', (tester) async {
+    final l10n = AppLocalizations(const Locale('en'));
+    await tester.pumpWidget(
+      _wrap(StatusTimeline(report: report, l10n: l10n), dark: true),
+    );
+    await expectLater(
+      find.byType(StatusTimeline),
+      matchesGoldenFile('goldens/timeline_en_dark_gregorian.png'),
+    );
   });
 }

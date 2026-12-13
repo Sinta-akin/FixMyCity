@@ -129,7 +129,7 @@ class _HomeViewState extends State<HomeView> {
                 child: ListTile(
                   leading: Icon(Icons.cloud_off, color: theme.secondary),
                   title: Text(
-                    '${_vm.pendingSyncCount} ${l10n.s('pending_sync')}',
+                    '${_vm.localeFormat.number(_vm.pendingSyncCount)} ${l10n.s('pending_sync')}',
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                   trailing: TextButton(
@@ -167,7 +167,7 @@ class _HomeViewState extends State<HomeView> {
                             ),
                           ),
                           Text(
-                            '${_vm.totalCount}',
+                            _vm.localeFormat.number(_vm.totalCount),
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
@@ -203,7 +203,7 @@ class _HomeViewState extends State<HomeView> {
                             ),
                           ),
                           Text(
-                            '${_vm.resolvedCount}',
+                            _vm.localeFormat.number(_vm.resolvedCount),
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,

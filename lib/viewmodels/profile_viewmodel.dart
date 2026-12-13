@@ -2,6 +2,7 @@
 // ponytail: profile, points, badges, language, role toggle
 
 import 'package:fixmycity/viewmodels/base_viewmodel.dart';
+import 'package:fixmycity/core/utils/locale_format.dart';
 import 'package:fixmycity/data/models/user_profile.dart';
 import 'package:fixmycity/data/repositories/auth_repository.dart';
 import 'package:fixmycity/data/repositories/issue_repository.dart';
@@ -79,6 +80,11 @@ class ProfileViewModel extends BaseViewModel {
   bool get useNepaliNumerals => _profile.useNepaliNumerals;
   bool get useBsDates => _profile.useBsDates;
   bool get flagSecure => _profile.flagSecure;
+
+  LocaleFormat get localeFormat => LocaleFormat(
+    useNepaliNumerals: _profile.useNepaliNumerals,
+    useBsDates: _profile.useBsDates,
+  );
 
   int get pendingSyncCount => _issueRepository.getPendingSync().length;
 }

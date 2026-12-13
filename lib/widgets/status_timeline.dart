@@ -2,14 +2,21 @@
 // ponytail: vertical timeline with connected nodes
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/utils/locale_format.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
 import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class StatusTimeline extends StatelessWidget {
-  const StatusTimeline({super.key, required this.report, required this.l10n});
+  const StatusTimeline({
+    super.key,
+    required this.report,
+    required this.l10n,
+    this.format = LocaleFormat.gregorianLatin,
+  });
   final IssueReport report;
   final AppLocalizations l10n;
+  final LocaleFormat format;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +34,7 @@ class StatusTimeline extends StatelessWidget {
           done: done,
           current: current,
           isLast: i == steps.length - 1,
+          format: format,
         );
       }),
     );
@@ -82,11 +90,13 @@ class _TimelineItem extends StatelessWidget {
     required this.done,
     required this.current,
     required this.isLast,
+    required this.format,
   });
   final _TimelineStep step;
   final bool done;
   final bool current;
   final bool isLast;
+  final LocaleFormat format;
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +172,7 @@ class _TimelineItem extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
-                      _formatTime(step.time!),
+                      format.dateTime(step.time!),
                       style: TextStyle(
                         fontSize: 12,
                         color: theme.onSurfaceVariant,
@@ -184,10 +194,4 @@ class _TimelineItem extends StatelessWidget {
     ReportStatus.inProgress => Icons.engineering,
     ReportStatus.resolved => Icons.check_circle,
   };
-
-  String _formatTime(DateTime dt) {
-    final h = dt.hour.toString().padLeft(2, '0');
-    final m = dt.minute.toString().padLeft(2, '0');
-    return '${dt.day}/${dt.month}/${dt.year} $h:$m';
-  }
 }

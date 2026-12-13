@@ -2,6 +2,7 @@
 // ponytail: home screen state + issue filtering
 
 import 'package:fixmycity/viewmodels/base_viewmodel.dart';
+import 'package:fixmycity/core/utils/locale_format.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/data/repositories/issue_repository.dart';
 import 'package:fixmycity/data/repositories/auth_repository.dart';
@@ -32,6 +33,14 @@ class FeedViewModel extends BaseViewModel {
   int get slaBreachCount => _issueRepository.getSLABreaches();
 
   String get language => _authRepository.getLanguage();
+
+  LocaleFormat get localeFormat {
+    final p = _authRepository.getProfile();
+    return LocaleFormat(
+      useNepaliNumerals: p.useNepaliNumerals,
+      useBsDates: p.useBsDates,
+    );
+  }
 
   void toggleLanguage() {
     final currentLang = _authRepository.getLanguage();
