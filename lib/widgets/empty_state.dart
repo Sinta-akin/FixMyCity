@@ -2,6 +2,7 @@
 // ponytail: stateless, illustration + text
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -16,6 +17,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -24,10 +26,10 @@ class EmptyState extends StatelessWidget {
             width: 88,
             height: 88,
             decoration: BoxDecoration(
-              color: const Color(0xFFF2F2F7),
+              color: theme.surfaceContainerLow,
               borderRadius: BorderRadius.circular(44),
             ),
-            child: Icon(icon, size: 36, color: const Color(0xFF8E8E93)),
+            child: Icon(icon, size: 36, color: theme.systemGray),
           ),
           const SizedBox(height: 16),
           Text(
@@ -42,7 +44,7 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               subtitle!,
-              style: TextStyle(fontSize: 14, color: const Color(0xFF6E6E73)),
+              style: TextStyle(fontSize: 14, color: theme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
           ],

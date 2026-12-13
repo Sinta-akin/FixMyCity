@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class CategoryPill extends StatelessWidget {
   const CategoryPill({
@@ -17,17 +18,16 @@ class CategoryPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFE5F1FF) : Colors.white,
+          color: isSelected ? theme.secondaryContainer : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF007AFF)
-                : const Color(0x0D000000),
+            color: isSelected ? theme.systemBlue : theme.hairlineBorder,
             width: 0.5,
           ),
         ),
@@ -36,9 +36,7 @@ class CategoryPill extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: isSelected
-                ? const Color(0xFF007AFF)
-                : const Color(0xFF0D0D0F),
+            color: isSelected ? theme.systemBlue : theme.darkBackground,
           ),
         ),
       ),

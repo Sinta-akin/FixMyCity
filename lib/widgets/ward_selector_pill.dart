@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:fixmycity/data/models/ward.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class WardSelectorPill extends StatelessWidget {
   const WardSelectorPill({super.key, required this.ward});
@@ -12,29 +13,30 @@ class WardSelectorPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = context.fixTheme;
     final w = ward;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0x0D000000), width: 0.5),
+        border: Border.all(color: theme.hairlineBorder, width: 0.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.location_city, size: 16, color: Color(0xFF007AFF)),
+          Icon(Icons.location_city, size: 16, color: theme.systemBlue),
           const SizedBox(width: 6),
           Text(
             w != null ? 'वडा नं. ${w.wardNumber}' : l10n.s('ward'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF0D0D0F),
+              color: theme.darkBackground,
             ),
           ),
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_right, size: 16, color: Color(0xFF8E8E93)),
+          Icon(Icons.chevron_right, size: 16, color: theme.systemGray),
         ],
       ),
     );

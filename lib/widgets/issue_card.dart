@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
 import 'package:fixmycity/widgets/status_chip.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class IssueCard extends StatelessWidget {
   const IssueCard({super.key, required this.report, this.onTap});
@@ -14,6 +15,7 @@ class IssueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = context.fixTheme;
     final color = report.severityLevel.colorEn;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -52,10 +54,10 @@ class IssueCard extends StatelessWidget {
                         ),
                         Text(
                           report.shortTicketId,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF8E8E93),
+                            color: theme.systemGray,
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -67,7 +69,7 @@ class IssueCard extends StatelessWidget {
                         Icon(
                           Icons.location_on_outlined,
                           size: 12,
-                          color: const Color(0xFF6E6E73),
+                          color: theme.labelSecondary,
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -75,7 +77,7 @@ class IssueCard extends StatelessWidget {
                             report.displayAddress,
                             style: TextStyle(
                               fontSize: 12,
-                              color: const Color(0xFF6E6E73),
+                              color: theme.labelSecondary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -88,7 +90,7 @@ class IssueCard extends StatelessWidget {
                       children: [
                         StatusChip(
                           label: report.status.labelEn,
-                          color: _statusColor(report.status),
+                          color: _statusColor(report.status, theme),
                         ),
                         const SizedBox(width: 8),
                         SeverityBadge(level: report.severityLevel, l10n: l10n),
@@ -104,13 +106,14 @@ class IssueCard extends StatelessWidget {
     );
   }
 
-  Color _statusColor(ReportStatus s) => switch (s) {
-    ReportStatus.submitted => const Color(0xFF8E8E93),
-    ReportStatus.verified => const Color(0xFF007AFF),
-    ReportStatus.assigned => const Color(0xFF007AFF),
-    ReportStatus.inProgress => const Color(0xFFFF9F0A),
-    ReportStatus.resolved => const Color(0xFF34C759),
-  };
+  Color _statusColor(ReportStatus s, FixMyCityThemeExtension theme) =>
+      switch (s) {
+        ReportStatus.submitted => theme.systemGray,
+        ReportStatus.verified => theme.systemBlue,
+        ReportStatus.assigned => theme.secondary,
+        ReportStatus.inProgress => theme.ctaOrange,
+        ReportStatus.resolved => theme.severityLow,
+      };
 }
 
 class SeverityBadge extends StatelessWidget {

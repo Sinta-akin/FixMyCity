@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/views/home_view.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key, this.onDone});
@@ -121,8 +122,9 @@ class _SplashViewState extends State<SplashView>
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: theme.lightBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -137,7 +139,9 @@ class _SplashViewState extends State<SplashView>
                     child: SizedBox(
                       width: 200,
                       height: 200,
-                      child: CustomPaint(painter: _TopoContourPainter()),
+                      child: CustomPaint(
+                        painter: _TopoContourPainter(color: theme.systemBlue),
+                      ),
                     ),
                   ),
                   // Center brand lockup
@@ -160,10 +164,10 @@ class _SplashViewState extends State<SplashView>
                               ),
                             );
                           },
-                          child: const Icon(
+                          child: Icon(
                             Icons.location_on_rounded,
                             size: 88,
-                            color: Color(0xFF007AFF),
+                            color: theme.systemBlue,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -179,19 +183,19 @@ class _SplashViewState extends State<SplashView>
                               ),
                             );
                           },
-                          child: const Text.rich(
+                          child: Text.rich(
                             TextSpan(
                               text: 'FixMy',
                               style: TextStyle(
                                 fontSize: 34,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1C1C1E),
+                                color: theme.darkSurface,
                                 letterSpacing: -0.8,
                               ),
                               children: [
                                 TextSpan(
                                   text: 'City',
-                                  style: TextStyle(color: Color(0xFF007AFF)),
+                                  style: TextStyle(color: theme.systemBlue),
                                 ),
                               ],
                             ),
@@ -210,12 +214,12 @@ class _SplashViewState extends State<SplashView>
                               ),
                             );
                           },
-                          child: const Text(
+                          child: Text(
                             'NEPAL CIVIC ACTION & LOCAL MAPPING',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF6E6E73),
+                              color: theme.onSurfaceVariant,
                               letterSpacing: 1.6,
                             ),
                           ),
@@ -241,24 +245,24 @@ class _SplashViewState extends State<SplashView>
                           size: Size(double.infinity, 120),
                           painter: _MapGridPainter(
                             pulseScale: _pulseScale.value,
-                            pulseColor: const Color(0xFF007AFF),
+                            pulseColor: theme.systemBlue,
                           ),
                         ),
                         const SizedBox(height: 24),
-                        const Text(
+                        Text(
                           'Empowering Local Communities',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1C1C1E),
+                            color: theme.darkSurface,
                           ),
                         ),
-                        const Text(
+                        Text(
                           'वडा र टोल सुधार',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF6E6E73),
+                            color: theme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -281,9 +285,9 @@ class _SplashViewState extends State<SplashView>
                                   width: 8,
                                   height: 8,
                                   decoration: BoxDecoration(
-                                    color: const Color(
-                                      0xFF007AFF,
-                                    ).withValues(alpha: progress),
+                                    color: theme.systemBlue.withValues(
+                                      alpha: progress,
+                                    ),
                                     shape: BoxShape.circle,
                                   ),
                                 );
@@ -307,10 +311,13 @@ class _SplashViewState extends State<SplashView>
 
 /// Topographic contour lines — top-right corner, low opacity.
 class _TopoContourPainter extends CustomPainter {
+  final Color color;
+  _TopoContourPainter({required this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF007AFF).withValues(alpha: 0.08)
+      ..color = color.withValues(alpha: 0.08)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
@@ -343,7 +350,7 @@ class _MapGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final gridPaint = Paint()
-      ..color = const Color(0xFF007AFF).withValues(alpha: 0.10)
+      ..color = pulseColor.withValues(alpha: 0.10)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
 

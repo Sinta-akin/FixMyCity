@@ -2,6 +2,7 @@
 // ponytail: stateless, full-width or shrink-wrap
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -18,12 +19,11 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final button = ElevatedButton(
       onPressed: enabled ? onPressed : null,
       style: ElevatedButton.styleFrom(
-        backgroundColor: enabled
-            ? const Color(0xFF007AFF)
-            : const Color(0xFFD1D1D6),
+        backgroundColor: enabled ? theme.systemBlue : theme.systemGrayLight,
         foregroundColor: Colors.white,
         elevation: 0,
         shadowColor: Colors.transparent,

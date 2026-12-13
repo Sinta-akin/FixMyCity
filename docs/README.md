@@ -14,9 +14,10 @@ Offline-first civic issue reporting app for Nepal. Citizens photograph problems 
 
 - Flutter 3.x + Dart 3.x
 - Riverpod for state management
-- SharedPreferences for offline storage
+- Drift (SQLite) for offline queue; legacy SharedPreferences migrated once
 - Flutter Map for OpenStreetMap rendering
 - Geolocator for GPS
+- Firebase (Auth, Firestore, Storage, FCM, Crashlytics, App Check) — guarded; demo runs offline without config
 
 ## Quick Start
 

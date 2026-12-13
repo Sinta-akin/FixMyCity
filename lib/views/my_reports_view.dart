@@ -2,6 +2,7 @@
 // ponytail: tabbed list (Active / Resolved / Pending Sync) + retry sync.
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 import 'package:fixmycity/core/config.dart';
 import 'package:fixmycity/viewmodels/feed_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
@@ -56,13 +57,14 @@ class _MyReportsViewState extends State<MyReportsView>
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8F7),
+      backgroundColor: theme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: const Color(0xFF0D0D0F),
+        foregroundColor: theme.darkBackground,
         title: Text(
           l10n.s('my_reports'),
           style: const TextStyle(
@@ -75,7 +77,7 @@ class _MyReportsViewState extends State<MyReportsView>
           IconButton(
             onPressed: () => context.push('/report'),
             icon: const Icon(Icons.add),
-            color: const Color(0xFF007AFF),
+            color: theme.systemBlue,
           ),
         ],
       ),
@@ -83,9 +85,9 @@ class _MyReportsViewState extends State<MyReportsView>
         children: [
           TabBar(
             controller: _tabController,
-            labelColor: const Color(0xFF007AFF),
-            unselectedLabelColor: const Color(0xFF6E6E73),
-            indicatorColor: const Color(0xFF007AFF),
+            labelColor: theme.systemBlue,
+            unselectedLabelColor: theme.labelSecondary,
+            indicatorColor: theme.systemBlue,
             indicatorWeight: 2,
             labelPadding: const EdgeInsets.symmetric(vertical: 12),
             tabs: [
@@ -150,7 +152,7 @@ class _MyReportsViewState extends State<MyReportsView>
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Text(
                           l10n.s('sync_failed_dead'),
-                          style: TextStyle(color: Colors.grey[600]),
+                          style: TextStyle(color: theme.materialGrey600),
                         ),
                       ),
                   ],

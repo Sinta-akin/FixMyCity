@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:fixmycity/data/models/user_profile.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class BadgeItem extends StatelessWidget {
   const BadgeItem({super.key, required this.badge, required this.earned});
@@ -11,6 +12,7 @@ class BadgeItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return Container(
       width: 72,
       margin: const EdgeInsets.only(right: 10),
@@ -23,17 +25,17 @@ class BadgeItem extends StatelessWidget {
             decoration: BoxDecoration(
               color: earned
                   ? badge.iconColor.withValues(alpha: 0.15)
-                  : const Color(0xFFF2F2F7),
+                  : theme.surfaceContainerLow,
               shape: BoxShape.circle,
               border: Border.all(
-                color: earned ? badge.iconColor : const Color(0xFFE5E5EA),
+                color: earned ? badge.iconColor : theme.surfaceContainerHigh,
                 width: 1.5,
               ),
             ),
             child: Icon(
               badge.icon,
               size: 24,
-              color: earned ? badge.iconColor : const Color(0xFF8E8E93),
+              color: earned ? badge.iconColor : theme.systemGray,
             ),
           ),
           const SizedBox(height: 6),
@@ -42,7 +44,7 @@ class BadgeItem extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: earned ? const Color(0xFF0D0D0F) : const Color(0xFF8E8E93),
+              color: earned ? theme.darkBackground : theme.systemGray,
             ),
             textAlign: TextAlign.center,
             maxLines: 1,

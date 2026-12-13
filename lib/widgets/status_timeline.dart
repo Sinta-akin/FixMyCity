@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class StatusTimeline extends StatelessWidget {
   const StatusTimeline({super.key, required this.report, required this.l10n});
@@ -89,10 +90,11 @@ class _TimelineItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final activeColor = step.status == ReportStatus.inProgress
-        ? const Color(0xFFFF9F0A)
-        : const Color(0xFF007AFF);
-    final color = done || current ? activeColor : const Color(0xFFE5E5EA);
+        ? theme.ctaOrange
+        : theme.systemBlue;
+    final color = done || current ? activeColor : theme.surfaceContainerHigh;
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Row(
@@ -104,7 +106,7 @@ class _TimelineItem extends StatelessWidget {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: done || current ? color : const Color(0xFFF2F2F7),
+                  color: done || current ? color : theme.surfaceContainerLow,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
                 ),
@@ -122,7 +124,7 @@ class _TimelineItem extends StatelessWidget {
                   height: 40,
                   color: done || current
                       ? activeColor
-                      : const Color(0xFFF2F2F7),
+                      : theme.surfaceContainerLow,
                 ),
             ],
           ),
@@ -139,19 +141,19 @@ class _TimelineItem extends StatelessWidget {
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: done || current
-                            ? const Color(0xFF0D0D0F)
-                            : const Color(0xFF8E8E93),
+                            ? theme.darkBackground
+                            : theme.systemGray,
                       ),
                     ),
                     if (current && step.status == ReportStatus.inProgress)
                       const SizedBox(width: 8),
                     if (current && step.status == ReportStatus.inProgress)
-                      const SizedBox(
+                      SizedBox(
                         width: 8,
                         height: 8,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFFFF9F0A),
+                          color: theme.ctaOrange,
                         ),
                       ),
                   ],
@@ -161,9 +163,9 @@ class _TimelineItem extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
                       _formatTime(step.time!),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF6E6E73),
+                        color: theme.onSurfaceVariant,
                       ),
                     ),
                   ),

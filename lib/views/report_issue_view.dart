@@ -3,6 +3,7 @@
 
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:fixmycity/viewmodels/report_issue_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
@@ -41,14 +42,15 @@ class _ReportIssueViewState extends State<ReportIssueView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: theme.lightBackground,
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: const Color(0xFF0D0D0F),
+        foregroundColor: theme.darkBackground,
         leading: IconButton(
           icon: const Icon(Icons.chevron_left, size: 24),
           onPressed: () => Navigator.pop(context),
@@ -126,8 +128,8 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  border: const Border(
-                    top: BorderSide(color: Color(0x0D000000), width: 0.5),
+                  border: Border(
+                    top: BorderSide(color: theme.hairlineBorder, width: 0.5),
                   ),
                 ),
                 child: PrimaryButton(
@@ -216,6 +218,7 @@ class _ReportIssueViewState extends State<ReportIssueView> {
   }
 
   Widget _locationStep({required AppLocalizations l10n}) {
+    final theme = context.fixTheme;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -245,22 +248,19 @@ class _ReportIssueViewState extends State<ReportIssueView> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F2F7),
+                  color: theme.fill,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: const Color(0x0D000000),
-                    width: 0.5,
-                  ),
+                  border: Border.all(color: theme.hairlineBorder, width: 0.5),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.my_location,
                           size: 16,
-                          color: Color(0xFF007AFF),
+                          color: theme.systemBlue,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -279,9 +279,9 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                       _vm.latitude != null && _vm.longitude != null
                           ? '${_vm.latitude!.toStringAsFixed(4)}, ${_vm.longitude!.toStringAsFixed(4)}'
                           : 'Location not available',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF6E6E73),
+                        color: theme.labelSecondary,
                         fontFamily: 'monospace',
                       ),
                     ),
@@ -301,10 +301,10 @@ class _ReportIssueViewState extends State<ReportIssueView> {
               const SizedBox(height: 12),
               Text(
                 l10n.s('change_location'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF007AFF),
+                  color: theme.systemBlue,
                 ),
               ),
             ],
@@ -315,6 +315,7 @@ class _ReportIssueViewState extends State<ReportIssueView> {
   }
 
   Widget _categoryStep({required AppLocalizations l10n}) {
+    final theme = context.fixTheme;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -338,12 +339,10 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: selected ? const Color(0xFFE5F1FF) : Colors.white,
+                    color: selected ? theme.selectedFill : Colors.white,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: selected
-                          ? const Color(0xFF007AFF)
-                          : const Color(0x0D000000),
+                      color: selected ? theme.systemBlue : theme.hairlineBorder,
                       width: 0.5,
                     ),
                   ),
@@ -354,8 +353,8 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                         _iconFor(c),
                         size: 16,
                         color: selected
-                            ? const Color(0xFF007AFF)
-                            : const Color(0xFF6E6E73),
+                            ? theme.systemBlue
+                            : theme.labelSecondary,
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -364,8 +363,8 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: selected
-                              ? const Color(0xFF007AFF)
-                              : const Color(0xFF0D0D0F),
+                              ? theme.systemBlue
+                              : theme.darkBackground,
                         ),
                       ),
                     ],
@@ -415,13 +414,14 @@ class _StepChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: active ? const Color(0xFFE5F1FF) : Colors.transparent,
+        color: active ? theme.selectedFill : Colors.transparent,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: active ? const Color(0xFF007AFF) : const Color(0xFFE5E5EA),
+          color: active ? theme.systemBlue : theme.separator,
           width: 0.5,
         ),
       ),
@@ -429,14 +429,14 @@ class _StepChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (done)
-            const Icon(Icons.check_circle, size: 12, color: Color(0xFF34C759)),
+            Icon(Icons.check_circle, size: 12, color: theme.systemGreen),
           if (done) const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: active ? const Color(0xFF007AFF) : const Color(0xFF8E8E93),
+              color: active ? theme.systemBlue : theme.systemGray,
             ),
           ),
         ],
@@ -456,6 +456,7 @@ class SeverityPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final level = _severityFor(category);
     final color = level.colorEn;
     final label = l10n.locale.languageCode == 'ne'
@@ -478,10 +479,10 @@ class SeverityPreview extends StatelessWidget {
               children: [
                 Text(
                   l10n.s('severity_estimate'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF6E6E73),
+                    color: theme.labelSecondary,
                   ),
                 ),
                 const SizedBox(height: 2),

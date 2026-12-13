@@ -2,6 +2,7 @@
 // ponytail: thin view, reactive to FeedViewModel, matches Stitch design
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 import 'package:fixmycity/viewmodels/feed_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
@@ -41,13 +42,14 @@ class _HomeViewState extends State<HomeView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8F7),
+      backgroundColor: theme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: const Color(0xFF0D0D0F),
+        foregroundColor: theme.darkBackground,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -57,7 +59,7 @@ class _HomeViewState extends State<HomeView> {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF137547),
+                    color: theme.primary,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(
@@ -69,21 +71,21 @@ class _HomeViewState extends State<HomeView> {
                 const SizedBox(width: 8),
                 Text(
                   l10n.s('app_title'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.25,
-                    color: Color(0xFF0D0D0F),
+                    color: theme.darkBackground,
                   ),
                 ),
               ],
             ),
             Text(
               'Ward No. 12 • Kathmandu',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF6E6E73),
+                color: theme.labelSecondary,
               ),
             ),
           ],
@@ -117,18 +119,15 @@ class _HomeViewState extends State<HomeView> {
       ),
       body: RefreshIndicator(
         onRefresh: _vm.refresh,
-        color: const Color(0xFF137547),
+        color: theme.primary,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
           children: [
             if (_vm.pendingSyncCount > 0)
               Card(
-                color: const Color(0xFFE5F1FF),
+                color: theme.selectedFill,
                 child: ListTile(
-                  leading: const Icon(
-                    Icons.cloud_off,
-                    color: Color(0xFF456081),
-                  ),
+                  leading: Icon(Icons.cloud_off, color: theme.secondary),
                   title: Text(
                     '${_vm.pendingSyncCount} ${l10n.s('pending_sync')}',
                     style: const TextStyle(fontWeight: FontWeight.w600),
@@ -162,24 +161,24 @@ class _HomeViewState extends State<HomeView> {
                           Text(
                             l10n.s('points'),
                             style: TextStyle(
-                              color: Colors.grey[600],
+                              color: theme.materialGrey600,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             '${_vm.totalCount}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF137547),
+                              color: theme.primary,
                             ),
                           ),
                           Text(
                             l10n.s('active'),
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[600],
+                              color: theme.materialGrey600,
                             ),
                           ),
                         ],
@@ -198,24 +197,24 @@ class _HomeViewState extends State<HomeView> {
                           Text(
                             l10n.s('resolved'),
                             style: TextStyle(
-                              color: Colors.grey[600],
+                              color: theme.materialGrey600,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                           Text(
                             '${_vm.resolvedCount}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF43A047),
+                              color: theme.severityLow,
                             ),
                           ),
                           Text(
                             'In Ward 12',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[600],
+                              color: theme.materialGrey600,
                             ),
                           ),
                         ],
@@ -259,7 +258,7 @@ class _HomeViewState extends State<HomeView> {
       floatingActionButton: _vm.pendingSyncCount > 0
           ? FloatingActionButton.small(
               onPressed: _vm.refresh,
-              backgroundColor: const Color(0xFFFF6B35),
+              backgroundColor: theme.ctaOrange,
               foregroundColor: Colors.white,
               elevation: 0,
               child: const Icon(Icons.sync, size: 18),
@@ -316,6 +315,7 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return Row(
       children: [
         Text(
@@ -334,12 +334,12 @@ class _SectionHeader extends StatelessWidget {
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          child: const Text(
+          child: Text(
             'See all',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF137547),
+              color: theme.primary,
             ),
           ),
         ),
@@ -353,6 +353,7 @@ class _SkeletonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -363,11 +364,11 @@ class _SkeletonRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(height: 64, width: 64, color: const Color(0xFFF2F2F7)),
+              Container(height: 64, width: 64, color: theme.fill),
               const SizedBox(height: 12),
-              Container(height: 14, width: 200, color: const Color(0xFFF2F2F7)),
+              Container(height: 14, width: 200, color: theme.fill),
               const SizedBox(height: 8),
-              Container(height: 12, width: 120, color: const Color(0xFFF2F2F7)),
+              Container(height: 12, width: 120, color: theme.fill),
             ],
           ),
         ),

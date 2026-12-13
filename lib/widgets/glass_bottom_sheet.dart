@@ -3,6 +3,7 @@
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class GlassBottomSheet extends StatelessWidget {
   const GlassBottomSheet({
@@ -19,6 +20,7 @@ class GlassBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return ClipRRect(
       borderRadius: const BorderRadius.only(
         topLeft: Radius.circular(24),
@@ -33,7 +35,7 @@ class GlassBottomSheet extends StatelessWidget {
               topLeft: Radius.circular(24),
               topRight: Radius.circular(24),
             ),
-            border: Border.all(color: const Color(0x0D000000), width: 0.5),
+            border: Border.all(color: theme.hairlineBorder, width: 0.5),
           ),
           child: child,
         ),
