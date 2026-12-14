@@ -58,8 +58,8 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           EOF
-          flutter build appbundle --release --flavor prod --obfuscate --split-debug-info=build/debug-info --dart-define=FLAVOR=prod
-          ls -lh build/app/outputs/bundle/prodRelease/*.aab
+          flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info
+          ls -lh build/app/outputs/bundle/release/*.aab
   rules:
     runs-on: ubuntu-latest
     steps:

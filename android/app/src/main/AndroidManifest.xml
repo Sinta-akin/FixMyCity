@@ -33,6 +33,21 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Email-link sign-in return (app_links v7: intent-filter on
+                 MainActivity). Host must match the Firebase email-link
+                 continue URL domain and be whitelisted in Auth -> Settings
+                 -> Authorized domains. Update host when a real domain is
+                 registered; see docs/SETUP.md. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"
+                      android:host="fixmycity-57717.firebaseapp.com"
+                      android:pathPrefix="/finishSignUp"/>
+            </intent-filter>
+            <!-- Disable default Flutter deep linking (app_links handles it) -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

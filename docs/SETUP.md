@@ -25,37 +25,35 @@ Secrets and endpoints come from `--dart-define-from-file` or repeated
 Required for a prod build:
 
 ```bash
-flutter run --flavor prod \
-  --dart-define=FLAVOR=prod \
+flutter run \
   --dart-define=TILE_URL_TEMPLATE='https://your-provider/{z}/{x}/{y}.png' \
   --dart-define=TILE_ATTRIBUTION='...' \
   --dart-define=WHATSAPP_NUMBER=977XXXXXXXXX
 ```
 
-Without `TILE_URL_TEMPLATE` the prod map renders no tiles (fail loud,
-see `lib/core/config.dart`). Dev/staging fall back to
-tile.openstreetmap.org — dev only.
+Without `TILE_URL_TEMPLATE` the map falls back to
+tile.openstreetmap.org — dev only, do not ship.
 
-Firebase (per flavor project; dev runs offline without it):
+Firebase config lives in `lib/firebase_options.dart` (flutterfire-style,
+generated from `firebase apps:sdkconfig`). There are no Android flavors
+(single app, single project — see Firebase section below). To run fully
+offline demo mode:
 
 ```bash
---dart-define=FIREBASE_API_KEY=... \
---dart-define=FIREBASE_AUTH_DOMAIN=... \
---dart-define=FIREBASE_PROJECT_ID=... \
---dart-define=FIREBASE_STORAGE_BUCKET=... \
---dart-define=FIREBASE_MESSAGING_SENDER_ID=... \
---dart-define=FIREBASE_APP_ID=...
+flutter run --dart-define=DEMO_MODE=true
 ```
 
-## Android Flavors
+Local emulators (auth 9099 / firestore 8080 / storage 9199):
 
-Defined in `android/app/build.gradle.kts`:
+```bash
+firebase emulators:start
+flutter run --dart-define=USE_EMULATOR=true
+```
 
-| Flavor | applicationId |
-|--------|---------------|
-| dev | `com.fixmystreet.fixmystreet.dev` |
-| staging | `com.fixmystreet.fixmystreet.staging` |
-| prod | `com.fixmystreet.fixmystreet` |
+## Android (single app, no flavors)
+
+Single `applicationId`: `com.fixmystreet.fixmystreet`
+(`android/app/build.gradle.kts`).
 
 Build values come from Flutter defaults: compileSdk 36, targetSdk 36,
 minSdk 24 (Flutter 3.47 template). Verify with
@@ -79,8 +77,7 @@ CI (tag builds) decodes `KEYSTORE_BASE64` and writes this file from
 secrets. See `.github/workflows/ci.yml`.
 
 ```bash
-flutter build appbundle --release --flavor prod \
-  --dart-define=FLAVOR=prod \
+flutter build appbundle --release \
   --obfuscate --split-debug-info=build/debug-info
 ```
 
@@ -124,23 +121,79 @@ substitute logo; provide the real assets.
 
 ## Firebase Setup
 
-1. Create three projects (dev/staging/prod) or one project with three
-   Android apps, one per flavor applicationId.
-2. Place `google-services.json` in `android/app/src/<flavor>/` per flavor
-   (gitignored). The app also accepts dart-define options (above), so
-   google-services.json is optional when defines are supplied.
-3. Deploy rules and functions:
+Project: **`fixmycity-57717`** (single project, single Android app
+`com.fixmystreet.fixmystreet`, single iOS app
+`com.fixmystreet.fixmystreet`). Flavors were removed — dev data and prod
+data share one project until a later split. `.firebaserc` pins the
+default project.
+
+Native config (gitignored, regenerate anytime):
 
 ```bash
-firebase deploy --only firestore:rules,storage,functions
+firebase apps:sdkconfig ANDROID 1:643611885293:android:567d3f2ffd8724b511d6e4 \
+  --project fixmycity-57717 -o android/app/google-services.json
+firebase apps:sdkconfig IOS 1:643611885293:ios:00320df0c7e2cd7d11d6e4 \
+  --project fixmycity-57717 -o ios/Runner/GoogleService-Info.plist
+# Then refresh lib/firebase_options.dart values from the new output
+# (or run: flutterfire configure --project=fixmycity-57717
+#        --android-package-name=com.fixmystreet.fixmystreet
+#        --ios-bundle-id=com.fixmystreet.fixmystreet)
 ```
 
-4. Enable App Check (Play Integrity) in the console and enforce it on
-   Firestore, Storage, and Functions. The client activates Play
-   Integrity in release and the debug provider in dev
+Console steps — **manual, no CLI equivalent** (must be done by project owner):
+
+1. **Firestore** — enable Cloud Firestore API
+   (<https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=fixmycity-57717>),
+   then create database `(default)` in `asia-south1`.
+   CLI equivalent once API enabled:
+   `firebase firestore:databases:create "(default)" --location asia-south1`
+2. **Storage** — create bucket `fixmycity-57717.firebasestorage.app`.
+3. **Auth → Sign-in method** — enable **Google** (support email + OAuth
+   consent) and **Email/Password → Email link (passwordless)**.
+   - Register SHA-1/SHA-256 fingerprints on the Android app
+     (Project settings → Your apps → Android → Add fingerprint).
+     Debug keystore SHA-1 (this dev machine):
+     `02:DB:3F:6A:AA:41:BC:8E:25:E0:4A:39:76:74:57:35:B9:97:77:EC`,
+     SHA-256:
+     `CB:CE:32:74:0F:EB:94:40:1F:9B:70:14:40:01:68:40:29:22:23:BE:F2:ED:52:AE:66:39:8C:88:5C:67:B4:B8`.
+     Add release-keystore SHA pair + Play App Signing SHA pair the same
+     way when available; Google Sign-In fails without a matching SHA.
+   - After enabling Google, re-download `GoogleService-Info.plist` and copy
+     `CLIENT_ID` → `GIDClientID` and `REVERSED_CLIENT_ID` →
+     `CFBundleURLSchemes` in `ios/Runner/Info.plist` (currently placeholder).
+   - **Authorized domains**: email-link continue URL
+     (`FirebaseAuthRepository.emailLinkUrl`, default
+     `https://fixmycity-57717.firebaseapp.com/finishSignUp`) must be
+     allowed. For app-link opening on Android/iOS you need a **custom
+     Firebase Hosting domain** (default `*.firebaseapp.com` domains cannot
+     be used as `linkDomain`): register a custom domain in Hosting, set it
+     as `linkDomain`, and update the Android intent-filter host in
+     `android/app/src/main/AndroidManifest.xml` + iOS associated-domains
+     entitlement (`applinks:<domain>`) to match. Until then email links
+     complete in-browser/manual paste only.
+4. **App Check** — register Android (Play Integrity) + iOS
+   (DeviceCheck/App Attest), get a debug token for dev devices, enforce on
+   Firestore/Storage/Functions once clients verify clean. Client activates
+   Play Integrity in release, debug provider in dev
    (`lib/core/firebase_bootstrap.dart`).
-5. Grant officer roles only (server-side, see `functions/src/index.ts`
+5. **Blaze plan** — required to deploy Cloud Functions. Confirm billing
+   enabled on `fixmycity-57717`.
+6. Grant officer roles only (server-side, see `functions/src/index.ts`
    `setUserRole`). Never grant from the client.
+
+Deploy (after console steps 1–5):
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes,storage,functions
+```
+
+Seed wards (Admin SDK; client writes denied by rules):
+
+```bash
+gcloud auth application-default login   # or GOOGLE_APPLICATION_CREDENTIALS
+npm --prefix functions install
+node tools/seed_wards.mjs               # seeds assets/data/kathmandu_wards.json
+```
 
 Local emulator (rules tests):
 
@@ -153,7 +206,8 @@ npx firebase emulators:exec --only firestore,auth \
 ## Run
 
 ```bash
-flutter run --flavor dev          # offline/demo capable
+flutter run                        # Firebase (if configured) or demo fallback
+flutter run --dart-define=DEMO_MODE=true   # fully offline demo
 flutter analyze
 flutter test
 python3 tools/ste_check.py        # STE gate for English guides

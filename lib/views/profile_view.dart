@@ -2,6 +2,7 @@
 // ponytail: profile, points, badges, language, settings
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:fixmycity/core/theme/theme_extension.dart';
 import 'package:fixmycity/viewmodels/profile_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
@@ -247,6 +248,23 @@ class _ProfileViewState extends State<ProfileView> {
                         trailing: const Icon(Icons.chevron_right, size: 18),
                         onTap: () {},
                       ),
+                      if (!isDemoMode) ...[
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: Icon(
+                            Icons.logout_outlined,
+                            color: theme.systemRed,
+                          ),
+                          title: Text(
+                            l10n.s('sign_out'),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: theme.systemRed,
+                            ),
+                          ),
+                          onTap: () => _signOut(context, l10n),
+                        ),
+                      ],
                       if (isDemoMode) ...[
                         const Divider(height: 1),
                         ListTile(
@@ -270,6 +288,15 @@ class _ProfileViewState extends State<ProfileView> {
               ],
             ),
     );
+  }
+
+  Future<void> _signOut(BuildContext context, AppLocalizations l10n) async {
+    await AppDI.instance.firebaseAuth.signOut();
+    // Reset skip flag so the router guard returns to /sign-in.
+    AppDI.instance.skipSignInThisSession = false;
+    if (!context.mounted) return;
+    // ignore: use_build_context_synchronously
+    GoRouter.of(context).go('/sign-in');
   }
 
   void _showPrivacy(BuildContext context, AppLocalizations l10n) {

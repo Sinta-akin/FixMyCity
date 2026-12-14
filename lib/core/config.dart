@@ -14,73 +14,44 @@ String get demoImageBaseUrl {
   return defined;
 }
 
-/// Whether running in demo mode (no Firebase, seeded data only).
-/// Defaults to demo when no Firebase config present (dev builds).
+/// Firebase is "configured" only after `initFirebaseIfConfigured()`
+/// succeeds at startup (sets [firebaseInitialized]). Before that — and
+/// in demo builds — [hasFirebaseConfig] is false and the app runs offline.
+/// Single project, single app (flavors removed 2026-12 — see docs/SETUP.md).
+/// The `--dart-define=DEMO_MODE=true` escape hatch forces offline demo mode
+/// for tests and local development without a Firebase project.
 bool get isDemoMode {
   const defined = String.fromEnvironment('DEMO_MODE');
   if (defined.isNotEmpty) return defined == 'true';
-  return !hasFirebaseConfig;
+  return !firebaseInitialized;
 }
 
-/// Firebase config (production only). All empty in demo mode.
-String get firebaseApiKey => const String.fromEnvironment('FIREBASE_API_KEY');
-String get firebaseAuthDomain =>
-    const String.fromEnvironment('FIREBASE_AUTH_DOMAIN');
-String get firebaseProjectId =>
-    const String.fromEnvironment('FIREBASE_PROJECT_ID');
-String get firebaseStorageBucket =>
-    const String.fromEnvironment('FIREBASE_STORAGE_BUCKET');
-String get firebaseMessagingSenderId =>
-    const String.fromEnvironment('FIREBASE_MESSAGING_SENDER_ID');
-String get firebaseAppId => const String.fromEnvironment('FIREBASE_APP_ID');
+/// Set by `initFirebaseIfConfigured()` after a successful
+/// `Firebase.initializeApp`. False in tests / demo builds.
+bool firebaseInitialized = false;
 
-bool get hasFirebaseConfig =>
-    firebaseApiKey.isNotEmpty &&
-    firebaseAuthDomain.isNotEmpty &&
-    firebaseProjectId.isNotEmpty;
+bool get hasFirebaseConfig => firebaseInitialized;
+
+/// True when `--dart-define=USE_EMULATOR=true` (local Firebase emulators).
+bool get useEmulator => const String.fromEnvironment('USE_EMULATOR') == 'true';
 
 /// Map tile URL template. Production MUST set TILE_URL_TEMPLATE to a
 /// provider whose terms allow production use (e.g. Mapbox/MapTiler key).
 /// Default points at tile.openstreetmap.org for dev only — do not ship.
-/// Prod flavor without the define throws at map build time (fail loud,
-/// never silently hammer the OSM tile server in production).
 String get tileUrlTemplate {
   const defined = String.fromEnvironment('TILE_URL_TEMPLATE');
   if (defined.isNotEmpty) return defined;
-  if (isProdFlavor) {
-    throw StateError(
-      'TILE_URL_TEMPLATE is required in prod flavor. '
-      'Set it via --dart-define-from-file with a provider whose terms '
-      'allow production use.',
-    );
-  }
   return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 }
 
-/// True when the OSM dev fallback would be used. Used by the map view to
-/// show a non-fatal banner in dev/staging instead of crashing.
+/// True when the OSM dev fallback would be used.
 bool get usesDevTileFallback =>
     const String.fromEnvironment('TILE_URL_TEMPLATE').isEmpty;
 
-/// Non-throwing variant for UI: null when prod config is missing.
-/// The map view renders a config-error placeholder instead of a map.
-String? get tileUrlTemplateOrNull {
-  try {
-    return tileUrlTemplate;
-  } on StateError {
-    return null;
-  }
-}
+/// Non-throwing variant for UI.
+String? get tileUrlTemplateOrNull => tileUrlTemplate;
 
 String get tileAttribution {
   const defined = String.fromEnvironment('TILE_ATTRIBUTION');
   return defined.isNotEmpty ? defined : '© OpenStreetMap contributors';
 }
-
-/// Flavor: dev | staging | prod (via --dart-define=FLAVOR=prod).
-String get appFlavor {
-  const defined = String.fromEnvironment('FLAVOR', defaultValue: 'dev');
-  return defined;
-}
-
-bool get isProdFlavor => appFlavor == 'prod';

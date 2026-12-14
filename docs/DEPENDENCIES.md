@@ -58,6 +58,14 @@
 | Package | Version | Licence | Why |
 |---|---|---|---|
 | drift + drift_dev | ^2.36.0 | MIT | Offline queue on SQLite; legacy SharedPrefs JSON migrated once |
+
+## Firebase connect (2026-12)
+| Package | Version | Licence | Why |
+|---|---|---|---|
+| google_sign_in | ^7.2.0 | BSD-3-Clause | Google Sign-In (v7 `authenticate()` API) feeding FirebaseAuth credential |
+| app_links | ^7.2.2 | MIT | Email-link return deep links (Android App Links / iOS Universal Links) |
+| fake_cloud_firestore (dev) | latest resolvable | MIT | In-memory Firestore for auth/profile repository tests |
+| firebase_auth_mocks (dev) | latest resolvable | MIT | Mock FirebaseAuth for auth repository unit tests |
 | flutter_secure_storage | ^11.2.0 | MIT | Tokens (refresh/FCM) in Keychain/Keystore |
 | image | ^4.13.1 | MIT | EXIF-strip re-encode (no EXIF segment in encodeJpg output) |
 | firebase_crashlytics / messaging | ^6.1.0 / ^17.1.0 | Apache-2.0 | Guarded bootstrap; skipped without Firebase config |
