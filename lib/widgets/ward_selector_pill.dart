@@ -2,7 +2,7 @@
 // ponytail: displays current ward, opens selection (demo: read-only)
 
 import 'package:flutter/material.dart';
-import 'package:fixmycity/data/models/ward_info.dart';
+import 'package:fixmycity/data/models/ward.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
 
 class WardSelectorPill extends StatelessWidget {

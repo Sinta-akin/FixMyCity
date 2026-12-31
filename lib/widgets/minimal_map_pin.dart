@@ -5,11 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 
 class MinimalMapPin extends StatelessWidget {
-  const MinimalMapPin({
-    super.key,
-    required this.report,
-    required this.onTap,
-  });
+  const MinimalMapPin({super.key, required this.report, required this.onTap});
   final IssueReport report;
   final VoidCallback onTap;
 
@@ -36,7 +32,11 @@ class MinimalMapPin extends StatelessWidget {
                 ),
               ],
             ),
-            child: const Icon(Icons.report_outlined, size: 16, color: Colors.white),
+            child: const Icon(
+              Icons.report_outlined,
+              size: 16,
+              color: Colors.white,
+            ),
           ),
           const SizedBox(height: 4),
           Container(

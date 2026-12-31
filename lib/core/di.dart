@@ -12,7 +12,9 @@ class AppDI {
   static AppDI? _instance;
   static AppDI get instance {
     if (_instance == null) {
-      throw StateError('AppDI.init() must be called before accessing FixMyCity.instance');
+      throw StateError(
+        'AppDI.init() must be called before accessing FixMyCity.instance',
+      );
     }
     return _instance!;
   }

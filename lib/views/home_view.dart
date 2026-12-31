@@ -9,7 +9,7 @@ import 'package:fixmycity/widgets/issue_card.dart';
 import 'package:fixmycity/widgets/empty_state.dart';
 import 'package:fixmycity/widgets/primary_button.dart';
 import 'package:fixmycity/widgets/language_toggle.dart';
-import 'package:fixmycity/views/report_issue_view.dart';
+import 'package:go_router/go_router.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -110,7 +110,8 @@ class _HomeViewState extends State<HomeView> {
           ),
           IconButton(
             icon: const Icon(Icons.notifications_outlined, size: 22),
-            onPressed: () {},
+            tooltip: l10n.s('notifications'),
+            onPressed: () => _showNotifications(context, l10n),
           ),
         ],
       ),
@@ -144,12 +145,7 @@ class _HomeViewState extends State<HomeView> {
               height: 56,
               child: PrimaryButton(
                 label: '+ ${l10n.s('report_issue')}',
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ReportIssueView(),
-                  ),
-                ),
+                onPressed: () => context.push('/report'),
                 fullWidth: true,
               ),
             ),
@@ -242,13 +238,19 @@ class _HomeViewState extends State<HomeView> {
               _SectionHeader(title: l10n.s('nearby_issues'), onSeeAll: () {}),
               const SizedBox(height: 10),
               ..._vm.criticalNearby.map(
-                (r) => IssueCard(report: r, onTap: () {}),
+                (r) => IssueCard(
+                  report: r,
+                  onTap: () => context.push('/issue/${r.ticketId}'),
+                ),
               ),
               const SizedBox(height: 24),
               _SectionHeader(title: l10n.s('community_feed'), onSeeAll: () {}),
               const SizedBox(height: 10),
               ..._vm.filteredIssues.map(
-                (r) => IssueCard(report: r, onTap: () {}),
+                (r) => IssueCard(
+                  report: r,
+                  onTap: () => context.push('/issue/${r.ticketId}'),
+                ),
               ),
             ],
           ],
@@ -263,6 +265,46 @@ class _HomeViewState extends State<HomeView> {
               child: const Icon(Icons.sync, size: 18),
             )
           : null,
+    );
+  }
+
+  void _showNotifications(BuildContext context, AppLocalizations l10n) {
+    final critical = _vm.criticalNearby;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.s('notifications'),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (critical.isEmpty)
+                Text(l10n.s('notif_empty'))
+              else
+                ...critical.map(
+                  (r) => ListTile(
+                    leading: const Icon(Icons.engineering),
+                    title: Text('${r.ticketId} • ${r.category.labelEn}'),
+                    subtitle: Text(r.displayAddress),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      context.push('/issue/${r.ticketId}');
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -2,7 +2,7 @@
 // ponytail: geolocation + ward resolution, no UI imports
 
 import 'package:geolocator/geolocator.dart';
-import 'package:fixmycity/data/models/ward_info.dart';
+import 'package:fixmycity/data/models/ward.dart';
 import 'package:fixmycity/data/repositories/local_storage.dart';
 
 class LocationRepository {
@@ -28,9 +28,7 @@ class LocationRepository {
     }
 
     return await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-      ),
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
   }
 
@@ -41,22 +39,9 @@ class LocationRepository {
     return ward;
   }
 
-  Future<Ward> resolveWard(Position position) async {
+  Future<Ward?> resolveWard(Position position) async {
     final ward = resolveWardByCoords(position.latitude, position.longitude);
-    if (ward != null) return ward;
-    return demoWardFallback(position);
-  }
-
-  Ward demoWardFallback(Position position) {
-    return Ward(
-      wardNumber: 12,
-      name: 'Kathmandu Ward 12',
-      province: 'Bagmati',
-      district: 'Kathmandu',
-      municipality: 'Kathmandu Metropolitan City',
-      municipalityType: MunicipalityType.metropolitan,
-      typicalIssues: ['pothole', 'garbage', 'drainage', 'streetlight'],
-    );
+    return ward;
   }
 
   Future<void> saveWard(Ward ward) async {

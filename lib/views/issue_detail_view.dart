@@ -24,7 +24,11 @@ class _IssueDetailViewState extends State<IssueDetailView> {
   @override
   void initState() {
     super.initState();
-    _vm = IssueDetailViewModel(AppDI.instance.issueRepository, widget.ticketId);
+    _vm = IssueDetailViewModel(
+      AppDI.instance.issueRepository,
+      widget.ticketId,
+      AppDI.instance.authRepository,
+    );
     _vm.addListener(() => setState(() {}));
     _vm.load();
   }
@@ -151,7 +155,9 @@ class _IssueDetailViewState extends State<IssueDetailView> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlineButton(
-                    label: _vm.hasConfirmed ? l10n.s('confirm_issue') : l10n.s('confirm_issue'),
+                    label: _vm.hasConfirmed
+                        ? l10n.s('confirm_issue')
+                        : l10n.s('confirm_issue'),
                     onPressed: () {
                       if (!_vm.hasConfirmed) {
                         _vm.confirmIssue();
@@ -189,10 +195,10 @@ class _IssueDetailViewState extends State<IssueDetailView> {
   }
 
   Color _statusColor(ReportStatus s) => switch (s) {
-        ReportStatus.submitted => const Color(0xFF8E8E93),
-        ReportStatus.verified => const Color(0xFF007AFF),
-        ReportStatus.assigned => const Color(0xFF007AFF),
-        ReportStatus.inProgress => const Color(0xFFFF9F0A),
-        ReportStatus.resolved => const Color(0xFF34C759),
-      };
+    ReportStatus.submitted => const Color(0xFF8E8E93),
+    ReportStatus.verified => const Color(0xFF007AFF),
+    ReportStatus.assigned => const Color(0xFF007AFF),
+    ReportStatus.inProgress => const Color(0xFFFF9F0A),
+    ReportStatus.resolved => const Color(0xFF34C759),
+  };
 }

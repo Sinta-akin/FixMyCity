@@ -8,7 +8,7 @@ import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
 import 'package:fixmycity/widgets/issue_card.dart';
 import 'package:fixmycity/widgets/empty_state.dart';
-import 'package:fixmycity/views/report_issue_view.dart';
+import 'package:go_router/go_router.dart';
 
 class MyReportsView extends StatefulWidget {
   const MyReportsView({super.key});
@@ -61,12 +61,7 @@ class _MyReportsViewState extends State<MyReportsView>
         ),
         actions: [
           IconButton(
-            onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const ReportIssueView(),
-              ),
-            ),
+            onPressed: () => context.push('/report'),
             icon: const Icon(Icons.add),
             color: const Color(0xFF007AFF),
           ),
@@ -92,12 +87,20 @@ class _MyReportsViewState extends State<MyReportsView>
               controller: _tabController,
               children: [
                 _ReportList(
-                  issues: _vm.issues.where((i) => i.status != ReportStatus.resolved && !i.isPendingSync).toList(),
+                  issues: _vm.issues
+                      .where(
+                        (i) =>
+                            i.status != ReportStatus.resolved &&
+                            !i.isPendingSync,
+                      )
+                      .toList(),
                   empty: l10n.s('no_active_issues'),
                   l10n: l10n,
                 ),
                 _ReportList(
-                  issues: _vm.issues.where((i) => i.status == ReportStatus.resolved).toList(),
+                  issues: _vm.issues
+                      .where((i) => i.status == ReportStatus.resolved)
+                      .toList(),
                   empty: l10n.s('no_resolved_issues'),
                   l10n: l10n,
                 ),
@@ -137,7 +140,10 @@ class _ReportList extends StatelessWidget {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
       itemCount: issues.length,
-      itemBuilder: (_, i) => IssueCard(report: issues[i], onTap: () {}),
+      itemBuilder: (_, i) => IssueCard(
+        report: issues[i],
+        onTap: () => context.push('/issue/${issues[i].ticketId}'),
+      ),
     );
   }
 }

@@ -12,11 +12,10 @@ class ProfileViewModel extends BaseViewModel {
   final IssueRepository _issueRepository;
 
   UserProfile _profile = UserProfile();
-  bool _isOfficerMode = false;
+  bool get isOfficerMode => _profile.isOfficer;
   bool _isDarkMode = false;
 
   UserProfile get profile => _profile;
-  bool get isOfficerMode => _isOfficerMode;
   bool get isDarkMode => _isDarkMode;
   String get language => _profile.language;
   String get displayName => _profile.name;
@@ -45,12 +44,12 @@ class ProfileViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void toggleOfficerMode() {
-    _isOfficerMode = !_isOfficerMode;
-    notifyListeners();
-  }
+  // Role comes from server claim only (Cloud Function / custom claim).
+  // Client toggle removed per honesty rules; no-op kept for call-site compat.
+  void toggleOfficerMode() {}
 
   Future<void> resetDemoData() async {
+    // Demo-only (dev builds). Hidden in release via profile view guard.
     await runAsync(() async {
       await _authRepository.resetAll();
       _profile = _authRepository.getProfile();
@@ -58,6 +57,28 @@ class ProfileViewModel extends BaseViewModel {
       setSuccess('Demo data reset');
     });
   }
+
+  Future<void> setNepaliNumerals(bool v) async {
+    _profile = _profile.copyWith(useNepaliNumerals: v);
+    await _authRepository.saveProfile(_profile);
+    notifyListeners();
+  }
+
+  Future<void> setBsDates(bool v) async {
+    _profile = _profile.copyWith(useBsDates: v);
+    await _authRepository.saveProfile(_profile);
+    notifyListeners();
+  }
+
+  Future<void> setFlagSecure(bool v) async {
+    _profile = _profile.copyWith(flagSecure: v);
+    await _authRepository.saveProfile(_profile);
+    notifyListeners();
+  }
+
+  bool get useNepaliNumerals => _profile.useNepaliNumerals;
+  bool get useBsDates => _profile.useBsDates;
+  bool get flagSecure => _profile.flagSecure;
 
   int get pendingSyncCount => _issueRepository.getPendingSync().length;
 }

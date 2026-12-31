@@ -25,7 +25,9 @@ class CategoryPill extends StatelessWidget {
           color: isSelected ? const Color(0xFFE5F1FF) : Colors.white,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? const Color(0xFF007AFF) : const Color(0x0D000000),
+            color: isSelected
+                ? const Color(0xFF007AFF)
+                : const Color(0x0D000000),
             width: 0.5,
           ),
         ),
@@ -34,7 +36,9 @@ class CategoryPill extends StatelessWidget {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: isSelected ? const Color(0xFF007AFF) : const Color(0xFF0D0D0F),
+            color: isSelected
+                ? const Color(0xFF007AFF)
+                : const Color(0xFF0D0D0F),
           ),
         ),
       ),

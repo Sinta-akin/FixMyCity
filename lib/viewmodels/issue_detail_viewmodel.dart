@@ -5,10 +5,16 @@ import 'package:fixmycity/viewmodels/base_viewmodel.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/data/repositories/issue_repository.dart';
+import 'package:fixmycity/data/repositories/auth_repository.dart';
 
 class IssueDetailViewModel extends BaseViewModel {
-  IssueDetailViewModel(this._issueRepository, this.ticketId);
+  IssueDetailViewModel(
+    this._issueRepository,
+    this.ticketId,
+    this._authRepository,
+  );
   final IssueRepository _issueRepository;
+  final AuthRepository _authRepository;
   final String ticketId;
 
   IssueReport? _issue;
@@ -26,22 +32,32 @@ class IssueDetailViewModel extends BaseViewModel {
   Future<void> load() async {
     await runAsync(() async {
       _issue = _issueRepository.getIssue(ticketId);
-      _hasConfirmed = false;
+      _hasConfirmed = _issueRepository.hasUserConfirmed(ticketId);
       notifyListeners();
     });
   }
 
   Future<void> confirmIssue() async {
-    if (_issue == null) return;
-    await _issueRepository.confirmIssue(ticketId);
-    _hasConfirmed = true;
-    await load();
-    setSuccess('+1 confirmation added');
+    if (_issue == null || _hasConfirmed) return;
+    final ok = await _issueRepository.confirmIssue(ticketId);
+    if (ok) {
+      _hasConfirmed = true;
+      await load();
+      setSuccess('+1 confirmation added');
+    }
   }
 
-  Future<void> transitionStatus(ReportStatus newStatus,
-      {bool hasResolutionPhoto = false}) async {
+  bool get isOfficer => _authRepository.getProfile().isOfficer;
+
+  Future<void> transitionStatus(
+    ReportStatus newStatus, {
+    bool hasResolutionPhoto = false,
+  }) async {
     if (_issue == null) return;
+    if (!isOfficer) {
+      setError('Officer role required');
+      return;
+    }
     await _issueRepository.transitionStatus(
       ticketId,
       newStatus,
@@ -53,6 +69,10 @@ class IssueDetailViewModel extends BaseViewModel {
 
   Future<void> uploadResolutionPhoto(String photoPath) async {
     if (_issue == null) return;
+    if (!isOfficer) {
+      setError('Officer role required');
+      return;
+    }
     await runAsync(() async {
       _issue = _issue!.copyWith(resolutionPhotoPath: photoPath);
       await _issueRepository.transitionStatus(
@@ -74,13 +94,19 @@ class IssueDetailViewModel extends BaseViewModel {
   Future<void> shareWhatsApp() async {
     if (_issue == null) return;
     final issue = _issue!;
-    final msg = '''🚨 FixMyCity Ticket ${issue.ticketId}
+    final msg =
+        '''🚨 FixMyCity Ticket ${issue.ticketId}
 Issue: ${issue.category.labelEn}
 Severity: ${issue.severityLevel.labelEn}
 Location: https://maps.google.com/?q=${issue.location.latitude},${issue.location.longitude}
 Reported by: Citizen''';
+    if (whatsappNumber.isEmpty) {
+      setError('WhatsApp number not configured for this ward');
+      return;
+    }
     final uri = Uri.parse(
-        'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(msg)}');
+      'https://wa.me/$whatsappNumber?text=${Uri.encodeComponent(msg)}',
+    );
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 

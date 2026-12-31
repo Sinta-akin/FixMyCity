@@ -11,8 +11,8 @@ class AppLocalizations {
   final Locale locale;
 
   static AppLocalizations of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations)
-        ?? AppLocalizations(Locale('en'));
+    return Localizations.of<AppLocalizations>(context, AppLocalizations) ??
+        AppLocalizations(Locale('en'));
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
@@ -31,11 +31,13 @@ class AppLocalizations {
   String s(String key) => _strings[key] ?? stringsEn[key] ?? key;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
-  bool isSupported(Locale locale) => locale.languageCode == 'en' || locale.languageCode == 'ne';
+  bool isSupported(Locale locale) =>
+      locale.languageCode == 'en' || locale.languageCode == 'ne';
 
   @override
   Future<AppLocalizations> load(Locale locale) =>

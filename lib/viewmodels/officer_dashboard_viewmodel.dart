@@ -23,7 +23,8 @@ class OfficerDashboardViewModel extends BaseViewModel {
       totalCount > 0 ? (resolvedCount / totalCount * 100).round() : 0;
 
   List<IssueReport> get prioritizedIssues {
-    return _issueRepository.getIssues()
+    return _issueRepository
+        .getIssues()
         .where((i) => i.status != ReportStatus.resolved)
         .toList();
   }

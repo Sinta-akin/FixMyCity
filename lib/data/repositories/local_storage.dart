@@ -5,7 +5,20 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/data/models/user_profile.dart';
-import 'package:fixmycity/data/models/ward_info.dart';
+import 'package:fixmycity/data/models/ward.dart';
+import 'package:fixmycity/data/models/location.dart';
+
+// Demo ward data for Kathmandu Ward 12
+final demoWard = Ward(
+  province: 'Bagmati',
+  district: 'Kathmandu',
+  municipality: 'Kathmandu Metropolitan City',
+  wardNumber: 12,
+  latitude: 27.7240,
+  longitude: 85.3180,
+  contactPhone: '+977-01-4251012',
+  contactEmail: 'ward12@kathmandu.gov.np',
+);
 
 class LocalStorage {
   LocalStorage._(this._prefs);
@@ -22,6 +35,7 @@ class LocalStorage {
   static const _kLanguage = 'language_v1';
   static const _kDraft = 'draft_report_v1';
   static const _kWard = 'ward_v1';
+  static const _kSyncMeta = 'sync_meta_v1';
 
   // --- Issues ---
   List<IssueReport> getIssues() {
@@ -66,6 +80,26 @@ class LocalStorage {
       issues[idx] = issues[idx].copyWith(syncedAt: DateTime.now());
       await saveIssues(issues);
     }
+    await _prefs.remove('sync_attempts_$ticketId');
+  }
+
+  int getSyncAttempts(String ticketId) =>
+      _prefs.getInt('sync_attempts_$ticketId') ?? 0;
+
+  Future<void> bumpSyncAttempts(String ticketId) async {
+    await _prefs.setInt(
+      'sync_attempts_$ticketId',
+      getSyncAttempts(ticketId) + 1,
+    );
+  }
+
+  DateTime? getLastSyncTime() {
+    final s = _prefs.getString(_kSyncMeta);
+    return s == null ? null : DateTime.tryParse(s);
+  }
+
+  Future<void> setLastSyncTime(DateTime t) async {
+    await _prefs.setString(_kSyncMeta, t.toIso8601String());
   }
 
   // --- Profile ---
@@ -115,7 +149,9 @@ class LocalStorage {
   // --- Ward ---
   Ward? getWard() {
     final json = _prefs.getString(_kWard);
-    return json != null ? Ward.fromJson(jsonDecode(json) as Map<String, dynamic>) : null;
+    return json != null
+        ? Ward.fromJson(jsonDecode(json) as Map<String, dynamic>)
+        : null;
   }
 
   Future<void> saveWard(Ward ward) async {
@@ -137,7 +173,8 @@ class LocalStorage {
           address: 'Durbar Marg, Kathmandu',
           landmark: 'Near Bhatbhateni Supermarket',
         ),
-        description: 'Deep pothole near Durbar Marg, dangerous for two-wheelers',
+        description:
+            'Deep pothole near Durbar Marg, dangerous for two-wheelers',
         status: ReportStatus.inProgress,
         severityLevel: SeverityLevel.critical,
         severityScore: 92,
@@ -276,6 +313,10 @@ class LocalStorage {
         ward: demoWard,
       ),
     );
+    // Seed profile role defaults (local dev only; server claim in prod).
+    final seeded = getProfile();
+    seeded.badges.addAll(['first_report', 'road_watcher']);
+    await saveProfile(seeded);
 
     await saveWard(demoWard);
     await setLanguage('en');

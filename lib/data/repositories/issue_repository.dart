@@ -2,7 +2,7 @@
 // ponytail: all issue persistence logic behind one interface
 
 import 'package:fixmycity/data/models/issue_report.dart';
-import 'package:fixmycity/data/models/ward_info.dart';
+import 'package:fixmycity/data/models/ward.dart';
 import 'package:fixmycity/data/repositories/local_storage.dart';
 
 class IssueRepository {
@@ -31,6 +31,37 @@ class IssueRepository {
   Future<void> addIssue(IssueReport issue) async {
     issue.recomputeSeverity();
     await _storage.addIssue(issue);
+    // Points + badges (Cloud Function in prod; local mirror here).
+    final profile = _storage.getProfile();
+    profile.addPoints(10);
+    if (!profile.badges.contains('first_report')) {
+      profile.badges.add('first_report');
+    }
+    _awardBadges(profile);
+    await _storage.saveProfile(profile);
+  }
+
+  void _awardBadges(dynamic profile) {
+    final issues = _storage.getIssues();
+    final roadCount = issues
+        .where((i) => i.category == IssueCategory.roadFootpath)
+        .length;
+    final wasteCount = issues
+        .where((i) => i.category == IssueCategory.waste)
+        .length;
+    final waterCount = issues
+        .where((i) => i.category == IssueCategory.water)
+        .length;
+    void tryAdd(String id, bool cond) {
+      if (cond && !profile.badges.contains(id)) profile.badges.add(id);
+    }
+
+    tryAdd('first_report', issues.isNotEmpty);
+    tryAdd('road_watcher', roadCount >= 5);
+    tryAdd('water_saver', waterCount >= 3);
+    tryAdd('garbage_warrior', wasteCount >= 5);
+    tryAdd('five_hundred_club', (profile.points as int) >= 500);
+    tryAdd('ward_champion', (profile.points as int) >= 1000);
   }
 
   Future<void> updateIssue(IssueReport issue) async {
@@ -38,17 +69,26 @@ class IssueRepository {
     await _storage.updateIssue(issue);
   }
 
-  Future<void> confirmIssue(String ticketId) async {
+  /// Confirm once per user. Returns true if newly confirmed.
+  /// In prod, Cloud Function enforces server-side; local set is UX guard.
+  Future<bool> confirmIssue(String ticketId) async {
+    final profile = _storage.getProfile();
+    if (profile.hasConfirmed(ticketId)) return false;
     final issues = _storage.getIssues();
     final idx = issues.indexWhere((i) => i.ticketId == ticketId);
-    if (idx < 0) return;
+    if (idx < 0) return false;
+    profile.markConfirmed(ticketId);
+    profile.addPoints(5);
+    await _storage.saveProfile(profile);
     final issue = issues[idx];
-    issues[idx] = issue.copyWith(
-      confirmations: issue.confirmations + 1,
-    );
+    issues[idx] = issue.copyWith(confirmations: issue.confirmations + 1);
     issues[idx].recomputeSeverity();
     await _storage.saveIssues(issues);
+    return true;
   }
+
+  bool hasUserConfirmed(String ticketId) =>
+      _storage.getProfile().hasConfirmed(ticketId);
 
   Future<void> transitionStatus(
     String ticketId,
@@ -98,15 +138,17 @@ class IssueRepository {
 
   Ward? getWard() => _storage.getWard();
 
-  int getResolvedCount() => _storage.getIssues()
+  int getResolvedCount() => _storage
+      .getIssues()
       .where((i) => i.status == ReportStatus.resolved)
       .length;
 
   int getTotalCount() => _storage.getIssues().length;
 
   double getAvgResolutionHours() {
-    final resolved = _storage.getIssues()
-        .where((i) => i.status == ReportStatus.resolved && i.updatedAt != null);
+    final resolved = _storage.getIssues().where(
+      (i) => i.status == ReportStatus.resolved && i.updatedAt != null,
+    );
     if (resolved.isEmpty) return 0;
     final totalHours = resolved.fold<double>(
       0,

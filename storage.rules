@@ -1,0 +1,31 @@
+rules_version = '2';
+// FixMyStreet — Storage rules: images only, size + content-type limits.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() { return request.auth != null; }
+    function isImage() {
+      return request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+    function sizeOk() { return request.resource.size < 5 * 1024 * 1024; } // 5MB
+
+    // reports/{uid}/{ticketId}/before.jpg
+    match /reports/{uid}/{ticketId}/{file} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == uid && isImage() && sizeOk()
+        && (file.matches('.*\\.(jpg|jpeg|png|webp)$'));
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    // resolutions/{wardKey}/{ticketId}/after.jpg — officer only.
+    match /resolutions/{wardKey}/{ticketId}/{file} {
+      allow read: if signedIn();
+      allow write: if signedIn()
+        && request.auth.token.get('role','citizen') == 'officer'
+        && isImage() && sizeOk();
+      allow delete: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

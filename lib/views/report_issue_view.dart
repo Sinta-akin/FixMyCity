@@ -10,6 +10,7 @@ import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
 import 'package:fixmycity/widgets/primary_button.dart';
 import 'package:fixmycity/widgets/ward_selector_pill.dart';
+import 'package:go_router/go_router.dart';
 
 class ReportIssueView extends StatefulWidget {
   const ReportIssueView({super.key});
@@ -20,7 +21,6 @@ class ReportIssueView extends StatefulWidget {
 
 class _ReportIssueViewState extends State<ReportIssueView> {
   late final ReportIssueViewModel _vm;
-  final int _step = 0; // 0=photo, 1=location, 2=category
 
   @override
   void initState() {
@@ -70,21 +70,58 @@ class _ReportIssueViewState extends State<ReportIssueView> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: Row(
                 children: [
-                  _StepChip(label: l10n.s('take_photo'), active: _step == 0, done: _step > 0),
+                  _StepChip(
+                    label: l10n.s('take_photo'),
+                    active: _vm.step == 0,
+                    done: _vm.step > 0,
+                  ),
                   const SizedBox(width: 8),
-                  _StepChip(label: l10n.s('location'), active: _step == 1, done: _step > 1),
+                  _StepChip(
+                    label: l10n.s('location'),
+                    active: _vm.step == 1,
+                    done: _vm.step > 1,
+                  ),
                   const SizedBox(width: 8),
-                  _StepChip(label: l10n.s('select_category'), active: _step == 2, done: _step > 2),
+                  _StepChip(
+                    label: l10n.s('select_category'),
+                    active: _vm.step == 2,
+                    done: _vm.step > 2,
+                  ),
                 ],
               ),
             ),
             Expanded(
-              child: _step == 0 ? _photoStep(l10n: l10n)
-              : _step == 1 ? _locationStep(l10n: l10n)
-              : _categoryStep(l10n: l10n),
+              child: _vm.step == 0
+                  ? _photoStep(l10n: l10n)
+                  : _vm.step == 1
+                  ? _locationStep(l10n: l10n)
+                  : _categoryStep(l10n: l10n),
             ),
+            if (_vm.step < 2)
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Row(
+                  children: [
+                    if (_vm.step > 0)
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _vm.previousStep,
+                          child: Text(l10n.s('back')),
+                        ),
+                      ),
+                    if (_vm.step > 0) const SizedBox(width: 12),
+                    Expanded(
+                      child: PrimaryButton(
+                        label: l10n.s('next'),
+                        onPressed: _vm.nextStep,
+                        enabled: _vm.canAdvanceStep,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             // Submit bar (always visible on last step)
-            if (_step == 2)
+            if (_vm.step == 2)
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -213,9 +250,7 @@ class _ReportIssueViewState extends State<ReportIssueView> {
           ),
           const SizedBox(height: 16),
           if (_vm.locationLoading)
-            const Center(
-              child: CircularProgressIndicator(),
-            )
+            const Center(child: CircularProgressIndicator())
           else ...[
             Row(
               children: [
@@ -245,7 +280,11 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.my_location, size: 16, color: Color(0xFF007AFF)),
+                        const Icon(
+                          Icons.my_location,
+                          size: 16,
+                          color: Color(0xFF007AFF),
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -317,12 +356,17 @@ class _ReportIssueViewState extends State<ReportIssueView> {
               return GestureDetector(
                 onTap: () => _vm.setCategory(c),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: selected ? const Color(0xFFE5F1FF) : Colors.white,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: selected ? const Color(0xFF007AFF) : const Color(0x0D000000),
+                      color: selected
+                          ? const Color(0xFF007AFF)
+                          : const Color(0x0D000000),
                       width: 0.5,
                     ),
                   ),
@@ -332,7 +376,9 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                       Icon(
                         _iconFor(c),
                         size: 16,
-                        color: selected ? const Color(0xFF007AFF) : const Color(0xFF6E6E73),
+                        color: selected
+                            ? const Color(0xFF007AFF)
+                            : const Color(0xFF6E6E73),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -340,7 +386,9 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: selected ? const Color(0xFF007AFF) : const Color(0xFF0D0D0F),
+                          color: selected
+                              ? const Color(0xFF007AFF)
+                              : const Color(0xFF0D0D0F),
                         ),
                       ),
                     ],
@@ -350,29 +398,30 @@ class _ReportIssueViewState extends State<ReportIssueView> {
             }).toList(),
           ),
           const SizedBox(height: 16),
-          SeverityPreview(
-            category: _vm.category,
-            l10n: l10n,
-          ),
+          SeverityPreview(category: _vm.category, l10n: l10n),
         ],
       ),
     );
   }
 
   IconData _iconFor(IssueCategory c) => switch (c) {
-        IssueCategory.roadFootpath => Icons.report_outlined,
-        IssueCategory.waste => Icons.delete_outlined,
-        IssueCategory.drainage => Icons.water_drop_outlined,
-        IssueCategory.water => Icons.local_drink,
-        IssueCategory.electricity => Icons.lightbulb_outline,
-        IssueCategory.safetyParks => Icons.park,
-        IssueCategory.other => Icons.help_outline,
-      };
+    IssueCategory.roadFootpath => Icons.report_outlined,
+    IssueCategory.waste => Icons.delete_outlined,
+    IssueCategory.drainage => Icons.water_drop_outlined,
+    IssueCategory.water => Icons.local_drink,
+    IssueCategory.electricity => Icons.lightbulb_outline,
+    IssueCategory.safetyParks => Icons.park,
+    IssueCategory.other => Icons.help_outline,
+  };
 
   Future<void> _submit() async {
     await _vm.submit();
+    if (!mounted) return;
     if (_vm.errorMessage == null && _vm.successMessage != null) {
-      if (mounted) Navigator.pop(context);
+      // Ticket id is generated inside submit; read from latest issue.
+      final issues = AppDI.instance.issueRepository.getIssues();
+      final ticketId = issues.isNotEmpty ? issues.first.ticketId : 'FMS-0000';
+      context.pushReplacement('/ticket-confirmed/$ticketId');
     }
   }
 }
@@ -402,7 +451,8 @@ class _StepChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (done) const Icon(Icons.check_circle, size: 12, color: Color(0xFF34C759)),
+          if (done)
+            const Icon(Icons.check_circle, size: 12, color: Color(0xFF34C759)),
           if (done) const SizedBox(width: 4),
           Text(
             label,
@@ -419,7 +469,11 @@ class _StepChip extends StatelessWidget {
 }
 
 class SeverityPreview extends StatelessWidget {
-  const SeverityPreview({super.key, required this.category, required this.l10n});
+  const SeverityPreview({
+    super.key,
+    required this.category,
+    required this.l10n,
+  });
   final IssueCategory category;
   final AppLocalizations l10n;
 
@@ -479,18 +533,18 @@ class SeverityPreview extends StatelessWidget {
   }
 
   int _thresholdFor(SeverityLevel l) => switch (l) {
-        SeverityLevel.critical => 80,
-        SeverityLevel.high => 60,
-        SeverityLevel.medium => 40,
-        SeverityLevel.low => 0,
-      };
+    SeverityLevel.critical => 80,
+    SeverityLevel.high => 60,
+    SeverityLevel.medium => 40,
+    SeverityLevel.low => 0,
+  };
 
   int _scoreFor(IssueCategory c) => c.baseSeverityScore + 15;
 
   String _neLabel(SeverityLevel l) => switch (l) {
-        SeverityLevel.critical => 'गम्भीर',
-        SeverityLevel.high => 'उच्च',
-        SeverityLevel.medium => 'मध्यम',
-        SeverityLevel.low => 'कम',
-      };
+    SeverityLevel.critical => 'गम्भीर',
+    SeverityLevel.high => 'उच्च',
+    SeverityLevel.medium => 'मध्यम',
+    SeverityLevel.low => 'कम',
+  };
 }

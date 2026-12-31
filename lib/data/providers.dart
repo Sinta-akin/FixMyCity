@@ -12,9 +12,11 @@ import 'package:fixmycity/viewmodels/map_viewmodel.dart';
 import 'package:fixmycity/viewmodels/profile_viewmodel.dart';
 import 'package:fixmycity/viewmodels/officer_dashboard_viewmodel.dart';
 
-// DI providers
+// DI providers — overridden in main() after AppDI.init() with real instance.
 final localStorageProvider = Provider<LocalStorage>((ref) {
-  throw UnimplementedError('LocalStorage must be initialized before use');
+  throw UnimplementedError(
+    'localStorageProvider must be overridden in ProviderScope',
+  );
 });
 
 final issueRepositoryProvider = Provider<IssueRepository>((ref) {
@@ -55,7 +57,9 @@ final profileViewModelProvider = Provider<ProfileViewModel>((ref) {
   return ProfileViewModel(authRepo, issueRepo);
 });
 
-final officerDashboardViewModelProvider = Provider<OfficerDashboardViewModel>((ref) {
+final officerDashboardViewModelProvider = Provider<OfficerDashboardViewModel>((
+  ref,
+) {
   final repo = ref.watch(issueRepositoryProvider);
   return OfficerDashboardViewModel(repo);
 });

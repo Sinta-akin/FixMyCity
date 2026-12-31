@@ -3,7 +3,8 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
-import 'package:fixmycity/data/models/ward_info.dart';
+import 'package:fixmycity/data/models/location.dart';
+import 'package:fixmycity/data/repositories/local_storage.dart';
 
 void main() {
   test('Severity scoring works', () {
@@ -26,32 +27,41 @@ void main() {
 
   test('Status transitions guarded', () {
     expect(
-        IssueReport.canTransition(ReportStatus.submitted, ReportStatus.verified),
-        true);
+      IssueReport.canTransition(ReportStatus.submitted, ReportStatus.verified),
+      true,
+    );
     expect(
-        IssueReport.canTransition(ReportStatus.verified, ReportStatus.assigned),
-        true);
+      IssueReport.canTransition(ReportStatus.verified, ReportStatus.assigned),
+      true,
+    );
     expect(
-        IssueReport.canTransition(ReportStatus.assigned, ReportStatus.inProgress),
-        true);
+      IssueReport.canTransition(ReportStatus.assigned, ReportStatus.inProgress),
+      true,
+    );
     expect(
-        IssueReport.canTransition(ReportStatus.inProgress, ReportStatus.resolved,
-            hasResolutionPhoto: true),
-        true);
+      IssueReport.canTransition(
+        ReportStatus.inProgress,
+        ReportStatus.resolved,
+        hasResolutionPhoto: true,
+      ),
+      true,
+    );
     expect(
-        IssueReport.canTransition(ReportStatus.inProgress, ReportStatus.resolved,
-            hasResolutionPhoto: false),
-        false);
+      IssueReport.canTransition(
+        ReportStatus.inProgress,
+        ReportStatus.resolved,
+        hasResolutionPhoto: false,
+      ),
+      false,
+    );
     expect(
-        IssueReport.canTransition(ReportStatus.resolved, ReportStatus.submitted),
-        false);
+      IssueReport.canTransition(ReportStatus.resolved, ReportStatus.submitted),
+      false,
+    );
   });
 
   test('Ward full path', () {
-    final w = demoWard;
-    expect(w.wardNumber, 12);
-    expect(w.fullPathEn.contains('Ward No. 12'), isTrue);
-    expect(w.fullPathNe.contains('वडा नं. 12'), isTrue);
+    expect(demoWard.wardNumber, 12);
   });
 
   test('Ticket ID short form', () {

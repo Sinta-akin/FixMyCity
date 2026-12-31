@@ -78,3 +78,14 @@ User Action → ViewModel → Service → Repository → LocalStorage
 - EN (English) + NE (नेपाली)
 - ARB-style string maps
 - Locale detected from device or user preference
+
+## Phase 2 (2026-12-12)
+- Routing: go_router StatefulShellRoute (5 citizen branches: Home/Map/My Reports/Profile + Officer branch gated by server claim). Push routes: /report, /issue/:id, /ticket-confirmed/:id.
+- State: Riverpod 2.6 providers in lib/data/providers.dart (override in main after AppDI.init); existing ChangeNotifier viewmodels retained behind providers (migration in progress, not big-bang).
+- Theme: FixMyCityThemeExtension now a real ThemeExtension; tokens fixed (ctaOrangeContainer #FFEDE8, errorContainer #FFDAD6). Fonts bundled: Inter 400-700 + Noto Sans Devanagari 400/600/700.
+- Sync: SyncRepository (connectivity_plus, exp backoff 1-16s, max 5 retries, idempotency via ticketId). Demo mode marks local synced; prod upload throws until Firestore wiring (see SETUP).
+- Firebase scaffold: firebase.json, firestore.rules/storage.rules (emulator-tested 5/5), functions/ TypeScript (confirmIssue, onIssueCreated severity+points, setUserRole, deleteAccount). Guarded by hasFirebaseConfig — app runs offline/demo without google-services.json.
+- Flavors: dev/staging/prod in android/app/build.gradle.kts; --dart-define=FLAVOR=, TILE_URL_TEMPLATE=, WHATSAPP_NUMBER=.
+- Honesty: severity relabeled "Estimated priority" (deterministic rules, +waiting-time); Reset Demo gated to isDemoMode; officer toggle removed (role from claim/profile.role); WhatsApp hidden when unconfigured.
+- Branding BLOCKER: assets/branding/logo.png + assets/images/*.png are 25-byte text stubs; real splash is misspelled spalshscreen.jpeg (1512x2688). SplashView falls back to icon+text. Provide real logo (1024px PNG) + splash + category images before release. Do not generate substitute.
+- Deferred (next phase): Drift migration (SharedPrefs+Hive interim), freezed codegen (build_runner pinned old; avoid churn), real Firebase projects/flavors google-services per flavor, Crashlytics/App Check activation, integration tests on device.

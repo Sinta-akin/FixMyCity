@@ -3,18 +3,30 @@
 
 import 'package:flutter/material.dart';
 import 'base_model.dart';
-import 'ward_info.dart';
+import 'ward.dart';
+
+enum UserRole { citizen, officer }
 
 class UserProfile with BaseModel<UserProfile> {
   UserProfile({
     this.id = 'local-user',
     this.name = 'Citizen',
     this.points = 0,
-    this.badges = const [],
+    List<String>? badges,
     this.language = 'en',
     this.ward,
     this.isDarkMode = false,
-  });
+    this.role = UserRole.citizen,
+    Set<String>? confirmedTicketIds,
+    this.useNepaliNumerals = false,
+    this.useBsDates = false,
+    this.flagSecure = false,
+    List<String>? officerWards,
+  }) : badges = badges == null ? <String>[] : List<String>.of(badges),
+       confirmedTicketIds = confirmedTicketIds == null
+           ? <String>{}
+           : Set<String>.of(confirmedTicketIds),
+       officerWards = officerWards ?? const [];
 
   final String id;
   final String name;
@@ -23,6 +35,26 @@ class UserProfile with BaseModel<UserProfile> {
   String language;
   Ward? ward;
   bool isDarkMode;
+  UserRole role;
+  final Set<String> confirmedTicketIds;
+  bool useNepaliNumerals;
+  bool useBsDates;
+  bool flagSecure;
+  final List<String> officerWards;
+
+  bool get isOfficer => role == UserRole.officer;
+  bool canOfficerWard(String wardKey) =>
+      isOfficer && (officerWards.isEmpty || officerWards.contains(wardKey));
+
+  String wardKey(Ward w) => '${w.municipality}|${w.district}|${w.wardNumber}';
+
+  bool hasConfirmed(String ticketId) => confirmedTicketIds.contains(ticketId);
+
+  bool markConfirmed(String ticketId) {
+    if (confirmedTicketIds.contains(ticketId)) return false;
+    confirmedTicketIds.add(ticketId);
+    return true;
+  }
 
   void addPoints(int p) => points += p;
 
@@ -42,21 +74,20 @@ class UserProfile with BaseModel<UserProfile> {
       'language': language,
       'ward': ward?.toMap(),
       'isDarkMode': isDarkMode,
+      'role': role.name,
+      'confirmedTicketIds': confirmedTicketIds.toList(),
+      'useNepaliNumerals': useNepaliNumerals,
+      'useBsDates': useBsDates,
+      'flagSecure': flagSecure,
+      'officerWards': officerWards,
     };
   }
 
+  static UserRole _roleFrom(String? v) =>
+      v == 'officer' ? UserRole.officer : UserRole.citizen;
+
   @override
-  UserProfile fromMap(Map<String, dynamic> map) {
-    return UserProfile(
-      id: map['id'] as String? ?? 'local-user',
-      name: map['name'] as String? ?? 'Citizen',
-      points: map['points'] as int? ?? 0,
-      badges: (map['badges'] as List?)?.map((e) => e as String).toList() ?? [],
-      language: map['language'] as String? ?? 'en',
-      ward: map['ward'] != null ? Ward.fromJson(map['ward']) : null,
-      isDarkMode: map['isDarkMode'] as bool? ?? false,
-    );
-  }
+  UserProfile fromMap(Map<String, dynamic> map) => UserProfile.fromJson(map);
 
   factory UserProfile.fromJson(Map<String, dynamic> map) {
     return UserProfile(
@@ -67,6 +98,18 @@ class UserProfile with BaseModel<UserProfile> {
       language: map['language'] as String? ?? 'en',
       ward: map['ward'] != null ? Ward.fromJson(map['ward']) : null,
       isDarkMode: map['isDarkMode'] as bool? ?? false,
+      role: _roleFrom(map['role'] as String?),
+      confirmedTicketIds:
+          (map['confirmedTicketIds'] as List?)
+              ?.map((e) => e as String)
+              .toSet() ??
+          const {},
+      useNepaliNumerals: map['useNepaliNumerals'] as bool? ?? false,
+      useBsDates: map['useBsDates'] as bool? ?? false,
+      flagSecure: map['flagSecure'] as bool? ?? false,
+      officerWards:
+          (map['officerWards'] as List?)?.map((e) => e as String).toList() ??
+          const [],
     );
   }
 
@@ -77,6 +120,12 @@ class UserProfile with BaseModel<UserProfile> {
     String? language,
     Ward? ward,
     bool? isDarkMode,
+    UserRole? role,
+    Set<String>? confirmedTicketIds,
+    bool? useNepaliNumerals,
+    bool? useBsDates,
+    bool? flagSecure,
+    List<String>? officerWards,
   }) {
     return UserProfile(
       id: id,
@@ -86,6 +135,12 @@ class UserProfile with BaseModel<UserProfile> {
       language: language ?? this.language,
       ward: ward ?? this.ward,
       isDarkMode: isDarkMode ?? this.isDarkMode,
+      role: role ?? this.role,
+      confirmedTicketIds: confirmedTicketIds ?? this.confirmedTicketIds,
+      useNepaliNumerals: useNepaliNumerals ?? this.useNepaliNumerals,
+      useBsDates: useBsDates ?? this.useBsDates,
+      flagSecure: flagSecure ?? this.flagSecure,
+      officerWards: officerWards ?? this.officerWards,
     );
   }
 
