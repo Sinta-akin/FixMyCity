@@ -166,7 +166,7 @@ class _ProfileViewState extends State<ProfileView> {
                         trailing: Switch(
                           value: _vm.isDarkMode,
                           onChanged: (_) => _vm.toggleDarkMode(),
-                          activeColor: const Color(0xFF007AFF),
+                          activeTrackColor: const Color(0xFF007AFF),
                         ),
                       ),
                       const Divider(height: 1),

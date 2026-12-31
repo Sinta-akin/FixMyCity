@@ -61,7 +61,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                 color: const Color(0xFFFF6B35),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Text(
+              child: Text(
                 'Officer Mode',
                 style: TextStyle(
                   fontSize: 11,
@@ -145,9 +145,9 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                 const Spacer(),
                 Text(
                   '${_vm.prioritizedIssueCount} ${l10n.s('open_issues')}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: const Color(0xFF757575),
+                    color: Colors.grey[600],
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -160,11 +160,10 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                 title: l10n.s('no_active_issues'),
                 subtitle: l10n.s('all_issues_resolved'),
               )
-            else ...[
+            else
               ..._vm.prioritizedIssues.map(
                 (r) => IssueCard(report: r, onTap: () {}),
               ),
-            ],
           ],
         ),
       ),
