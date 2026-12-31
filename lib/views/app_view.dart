@@ -28,6 +28,10 @@ class _AppViewState extends State<AppView> {
       title: 'FixMyCity',
       debugShowCheckedModeBanner: false,
       theme: fixMyStreetLightTheme,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('en'), Locale('ne')],
       home: Scaffold(
         body: IndexedStack(
           index: _tab,
