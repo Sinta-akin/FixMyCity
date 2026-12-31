@@ -146,7 +146,7 @@ class _IssueDetailViewState extends State<IssueDetailView> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '${issue.confirmations} ${l10n.s('confirm_issue').split('(')[0].trim()}',
+                  '${_vm.localeFormat.number(issue.confirmations)} ${l10n.s('confirm_issue').split('(')[0].trim()}',
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -169,7 +169,11 @@ class _IssueDetailViewState extends State<IssueDetailView> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                StatusTimeline(report: issue, l10n: l10n),
+                StatusTimeline(
+                  report: issue,
+                  l10n: l10n,
+                  format: _vm.localeFormat,
+                ),
                 if (_vm.isOfficer) ...[
                   const SizedBox(height: 24),
                   Text(

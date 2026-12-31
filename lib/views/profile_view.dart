@@ -97,7 +97,7 @@ class _ProfileViewState extends State<ProfileView> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${_vm.points} ${l10n.s('points')}',
+                              '${_vm.localeFormat.number(_vm.points)} ${l10n.s('points')}',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,

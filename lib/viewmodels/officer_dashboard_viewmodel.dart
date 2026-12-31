@@ -2,12 +2,23 @@
 // ponytail: officer dashboard state + severity-based prioritization
 
 import 'package:fixmycity/viewmodels/base_viewmodel.dart';
+import 'package:fixmycity/core/utils/locale_format.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
+import 'package:fixmycity/data/repositories/auth_repository.dart';
 import 'package:fixmycity/data/repositories/issue_repository.dart';
 
 class OfficerDashboardViewModel extends BaseViewModel {
-  OfficerDashboardViewModel(this._issueRepository);
+  OfficerDashboardViewModel(this._issueRepository, [this._authRepository]);
   final IssueRepository _issueRepository;
+  final AuthRepository? _authRepository;
+
+  LocaleFormat get localeFormat {
+    final p = _authRepository?.getProfile();
+    return LocaleFormat(
+      useNepaliNumerals: p?.useNepaliNumerals ?? false,
+      useBsDates: p?.useBsDates ?? false,
+    );
+  }
 
   List<IssueReport> _issues = [];
 

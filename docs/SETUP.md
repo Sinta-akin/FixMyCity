@@ -94,18 +94,30 @@ for deobfuscation. Never commit the keystore or `key.properties`.
 is now a real 1512x2688 JPEG (renamed from the misspelled
 `spalshscreen.jpeg` in Phase 6).
 
-Required before any release:
+Required before any release (drop real files over the stubs —
+do not rename or reference other files; current stubs contain
+the literal text of another asset path):
 
-- `assets/branding/logo.png` — real PNG, 1024x1024, transparent.
-- Category images in `assets/images/` (pothole, garbage, water,
-  streetlight, placeholder, avatar).
+- `assets/branding/logo.png` — real PNG, 1024x1024, transparent
+  background, square (launcher icon + splash source).
+- `assets/images/avatar.png`, `garbage.png`, `placeholder.png`,
+  `pothole.png`, `streetlight.png`, `water.png` — real PNGs
+  (category art shown on cards/detail; ≥480px wide recommended).
+- Keep `assets/branding/splashscreen.jpeg` as-is (real 1512x2688).
 
-Then run:
+Then run (config already in `pubspec.yaml`: adaptive icon bg
+`#007AFF`, Android 12 splash `#F5F5F7`):
 
 ```bash
 dart run flutter_launcher_icons
 dart run flutter_native_splash:create
+flutter analyze   # generation touches android/ios res; verify clean
 ```
+
+Running these commands on the current stubs fails by design —
+the tools refuse non-image input, which is why generation is
+blocked until the real PNGs land. No substitute logo is
+generated (AGENTS.md honesty rule).
 
 Config for both lives in `pubspec.yaml` (Phase 4). Do not generate a
 substitute logo; provide the real assets.

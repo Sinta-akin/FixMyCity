@@ -23,7 +23,10 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
   @override
   void initState() {
     super.initState();
-    _vm = OfficerDashboardViewModel(AppDI.instance.issueRepository);
+    _vm = OfficerDashboardViewModel(
+      AppDI.instance.issueRepository,
+      AppDI.instance.authRepository,
+    );
     _vm.addListener(() => setState(() {}));
     _vm.load();
   }
@@ -89,7 +92,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                 Expanded(
                   child: _StatCard(
                     title: l10n.s('total_received'),
-                    value: '${_vm.totalCount}',
+                    value: _vm.localeFormat.number(_vm.totalCount),
                     icon: Icons.assignment,
                     color: theme.systemBlue,
                   ),
@@ -98,7 +101,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                 Expanded(
                   child: _StatCard(
                     title: l10n.s('resolved'),
-                    value: '${_vm.resolvedPercent}%',
+                    value: '${_vm.localeFormat.number(_vm.resolvedPercent)}%',
                     icon: Icons.check_circle,
                     color: theme.severityLow,
                   ),
@@ -111,7 +114,8 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                 Expanded(
                   child: _StatCard(
                     title: l10n.s('avg_fix_time'),
-                    value: '${_vm.avgResolutionHours} hrs',
+                    value:
+                        '${_vm.localeFormat.number(_vm.avgResolutionHours.round())} ${l10n.s('hrs')}',
                     icon: Icons.access_time,
                     color: theme.systemBlue,
                   ),
@@ -120,7 +124,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                 Expanded(
                   child: _StatCard(
                     title: l10n.s('sla_breach'),
-                    value: '${_vm.slaBreachCount}',
+                    value: _vm.localeFormat.number(_vm.slaBreachCount),
                     icon: Icons.warning,
                     color: theme.systemRed,
                   ),
@@ -141,7 +145,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                 ),
                 const Spacer(),
                 Text(
-                  '${_vm.prioritizedIssueCount} ${l10n.s('open_issues')}',
+                  '${_vm.localeFormat.number(_vm.prioritizedIssueCount)} ${l10n.s('open_issues')}',
                   style: TextStyle(
                     fontSize: 13,
                     color: theme.materialGrey600,

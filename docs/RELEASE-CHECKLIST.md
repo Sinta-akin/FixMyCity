@@ -67,7 +67,9 @@ flutter build appbundle --release --flavor prod \
 - [ ] All strings in `lib/core/l10n/strings_en.dart` + `strings_ne.dart`
 - [ ] No hardcoded user-facing English in views (spot-check grep)
 - [ ] Language toggle EN | नेपाली verified on device
-- [ ] Nepali numerals + Bikram Sambat date options in Settings
+- [x] Nepali numerals + Bikram Sambat date options in Settings
+      (Phase 8: `lib/core/utils/locale_format.dart`; BS 2075–2095
+      verified vs nepali-datetime; goldens `timeline_*_bs.png`)
 
 ## Final QA
 
