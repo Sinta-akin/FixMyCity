@@ -66,7 +66,7 @@
 
 Never rotate casually: Play App Signing holds the final key; the upload
 key can be reset in Play Console. Back up `release.jks` and
-`key.properties` offline. Leaked upload key → reset via Play Console,
+`../android/key.properties` offline. Leaked upload key → reset via Play Console,
 not a new app.
 
 ---

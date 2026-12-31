@@ -43,7 +43,7 @@ app.*.map.json
 /android/local.properties
 *.jks
 *.keystore
-key.properties
+android/key.properties
 
 # iOS build artifacts
 ios/Flutter/flutter_export_environment.sh
@@ -79,3 +79,7 @@ test/rules/node_modules/
 firebase-debug.log
 firebase-debug.*.log
 *.env.json
+
+android/key.properties
+**/*.jks
+**/*.keystore

@@ -21,7 +21,7 @@
 |---------|----------|--------|
 | HTTPS only | `network_security_config.xml` cleartext=false; manifest `usesCleartextTraffic=false` | Pass |
 | Backup off | `android:allowBackup="false"` in manifest | Pass |
-| Release signing | `android/app/build.gradle.kts` fails fast without `key.properties`; no debug fallback | Pass (needs real keystore) |
+| Release signing | `android/app/build.gradle.kts` fails fast without `../android/key.properties`; no debug fallback | Pass (needs real keystore) |
 | Minify/obfuscate | R8 on (`isMinifyEnabled`, `isShrinkResources`); CI adds `--obfuscate --split-debug-info` | Pass |
 | Debuggable off | `isDebuggable=false` in release build type | Pass |
 | Exported components | Only `.MainActivity` exported (launcher); FCM service is library-declared | Pass |

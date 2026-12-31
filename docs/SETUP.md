@@ -82,7 +82,7 @@ flutter build appbundle --release \
 ```
 
 Keep the split debug info with the release. Upload it to Play Console
-for deobfuscation. Never commit the keystore or `key.properties`.
+for deobfuscation. Never commit the keystore or `../android/key.properties`.
 
 ## Branding (BLOCKED — assets required)
 
