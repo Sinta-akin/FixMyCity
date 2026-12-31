@@ -38,7 +38,7 @@
 
 | Asset | Threat | Mitigation |
 |-------|--------|------------|
-| Firestore | Excessive writes | Rate limiting in Cloud Functions |
+| Firestore | Excessive writes | `dailyReportCount` exposes 20/day; write-path enforcement is a documented follow-up (SECURITY.md) |
 | Storage | Large media uploads | Size limits, compression |
 | Maps | Tile request flooding | Tile provider key, caching |
 
@@ -61,7 +61,7 @@
 | MSTG-CRYPTO-2 | Certificate pinning | ⚠️ Optional (see SETUP.md) |
 | MSTG-AUTH-1 | Session management | ✅ |
 | MSTG-AUTH-2 | Password policy | ✅ |
-| MSTG-AUTH-3 | Biometric auth | ✅ (Google) |
+| MSTG-AUTH-3 | Biometric auth | ⚠️ Not implemented; no custom biometric gate (see masvs-checklist) |
 | MSTG-AUTH-4 | Role-based access | ✅ |
 | MSTG-PLATFORM-1 | WebView security | ✅ |
 | MSTG-PLATFORM-2 | Intent filter validation | ✅ |

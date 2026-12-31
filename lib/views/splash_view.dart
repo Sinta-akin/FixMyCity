@@ -160,10 +160,10 @@ class _SplashViewState extends State<SplashView>
                               ),
                             );
                           },
-                          child: Image.asset(
-                            'assets/images/logo.png',
-                            width: 88,
-                            height: 88,
+                          child: const Icon(
+                            Icons.location_on_rounded,
+                            size: 88,
+                            color: Color(0xFF007AFF),
                           ),
                         ),
                         const SizedBox(height: 16),

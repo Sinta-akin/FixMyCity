@@ -65,3 +65,17 @@
 
 Removed: `hive`, `hive_generator` (blocked drift_dev version solving; Hive unused in code).
 `hive_flutter` still in pubspec (no lib imports) — remove next phase; not bundled into code paths.
+
+## Phase 4 additions / removals
+| Package | Version | Licence | Why |
+|---|---|---|---|
+| flutter_launcher_icons | ^0.14.4 | MIT | Adaptive + monochrome themed icons from `assets/branding/logo.png` (blocked on real asset) |
+| flutter_native_splash | ^2.4.8 | MIT | Android 12+ splash incl. dark variant from branding asset (blocked on real asset) |
+
+Removed: `hive_flutter` ^1.1.0 (unused since Phase 2; Drift is the store).
+
+Outdated audit (2026-12-12, `flutter pub outdated`): direct deps current
+within constraints. Bounded majors not yet taken: flutter_map 7→8,
+flutter_riverpod 2→3, latlong2 0.9→0.10, connectivity_plus 7.3.1→7.3.2
+(patch available). osv-scanner / dart pub audit: not available in this
+environment — run in CI before claiming a clean audit.

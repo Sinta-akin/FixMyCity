@@ -2,72 +2,86 @@
 
 ## Incident Response
 
-### Critical: App Crashes on Launch
+### App Crashes on Launch
 
-1. Check Firebase Crashlytics for stack trace
-2. Verify Play Integrity App Check token is valid
-3. Check `flutter_map` tile provider quota
-4. Roll back to previous version if needed
+1. Open Firebase Crashlytics and read the top fatal stack trace.
+2. Check App Check (Play Integrity) enforcement in the console.
+3. Check the tile provider quota. The prod build fails loud without
+   `TILE_URL_TEMPLATE`; confirm the define shipped in the build.
+4. Roll back to the previous Play track if crashes persist.
 
-### High: Authentication Failures
+### Authentication Failures
 
-1. Check Firebase Auth configuration
-2. Verify Google Sign-In credentials
-3. Check email link configuration
-4. Review rate limits in Cloud Functions
+1. Check Firebase Auth providers (Google / email link) per flavor project.
+2. Confirm the flavor `applicationId` matches the registered Android app.
+3. Review Cloud Functions logs for `setUserRole` / `confirmIssue` errors.
+4. Verify App Check tokens reach Firestore (enforcement on, debug provider
+   off in release).
 
-### Medium: Sync Queue Backlog
+### Sync Queue Backlog
 
-1. Check Firestore security rules
-2. Verify device storage capacity
-3. Check network connectivity logs
-4. Clear local Drift queue if stale
+1. Check `firestore.rules` deployments (`firebase deploy --only firestore:rules`).
+2. Check Storage rules and the 5 MB limit — oversize photos dead-letter
+   after 5 retries and surface in My Reports → Pending Sync.
+3. Confirm device connectivity logs; the queue uses exponential backoff
+   (1s→16s, max 5) with persisted `nextRetryAt`.
+4. Never clear the Drift queue remotely; users retry from the app.
 
-### Low: Wrong Ward Assignment
+### Wrong Ward Assignment
 
-1. Verify location permissions granted
-2. Check demo ward fallback logic
-3. Review ward JSON/Firestore data
+1. Check the versioned ward data (`assets/data/kathmandu_wards.json` dev;
+   Firestore `wards` collection in prod).
+2. Verify the citizen confirmed the location; GPS alone never overrides.
+3. Correct the ward data, not individual reports.
 
 ---
 
-## Rollback Procedure
+## Rollback
 
-1. Tag current version as `rollback-source`
-2. Deploy previous version from CI/CD
-3. Verify issue reporting and officer dashboard
-4. Notify users via in-app message
+1. Halt rollout in Play Console (or promote the previous bundle).
+2. Re-deploy the previous signed AAB from the tagged CI build.
+3. Verify report submission, officer resolve-with-photo, confirm-once.
+4. Functions: `firebase deploy --only functions` at the previous tag.
+   Rules and functions are independent — roll back the failing layer only.
 
 ---
 
 ## Key Rotation
 
-### Firebase API Key Rotation
+### Firebase API key
 
-1. Generate new API key in Firebase Console
-2. Update `google-services.json` (Android) and `GoogleService-Info.plist` (iOS)
-3. Deploy new build
-4. Validate authentication flow
+1. Create a new key in Google Cloud Console; restrict it to the
+   flavor project and Android app.
+2. Update CI dart-defines / flavor `google-services.json`.
+3. Ship a new build. Old key stays valid until revoked — revoke after
+   rollout percentage is complete.
 
-### App Check Secret Rotation
+### App Check (Play Integrity)
 
-1. Generate new secret in Firebase Console
-2. Update Play Integrity configuration
-3. Deploy updated app
-4. Monitor for auth failures
+1. Rotate the Play Integrity key pair in the console.
+2. Deploy a build with the new client config.
+3. Monitor auth failure rate before enforcing in the console.
+
+### Release signing key
+
+Never rotate casually: Play App Signing holds the final key; the upload
+key can be reset in Play Console. Back up `release.jks` and
+`key.properties` offline. Leaked upload key → reset via Play Console,
+not a new app.
 
 ---
 
-## Maintenance Tasks
+## Maintenance
 
 ### Weekly
 
-- Check Crashlytics for new crash patterns
-- Review user feedback in Play Console
-- Verify backup status
+- Crashlytics: top new fatals, deobfuscate with the split debug info.
+- gitleaks findings in CI (blocking; triage same day).
+- Play Console reviewers' notes and ratings.
 
 ### Monthly
 
-- Update dependencies (`flutter pub outdated`)
-- Run security audit (`dart pub audit`)
-- Review storage quota
+- `flutter pub outdated` — record output in `docs/DEPENDENCIES.md`.
+- Rules tests: emulator run (`npm --prefix test/rules test`).
+- STE check: `python3 tools/ste_check.py` after any guide edit.
+- Storage quota and tile provider usage vs plan.

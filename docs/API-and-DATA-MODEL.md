@@ -89,18 +89,36 @@ landmarkBonus: +15 if near school/hospital/market/signal
 confirmationBonus: +5 per confirmation (max +20)
 ```
 
-## Local Storage Keys
+## Local Storage (Drift, Phase 3+)
 
-| Key | Value |
-|-----|-------|
-| reports_v1 | JSON array of IssueReport |
-| profile_v1 | JSON UserProfile |
-| language_v1 | String (en/ne) |
-| draft_report_v1 | JSON draft report |
-| ward_v1 | JSON Ward |
+Source of truth: `lib/core/db/app_database.dart` (SQLite via Drift).
+
+| Table | Contents |
+|-------|----------|
+| `issues` | One row per report: `ticketId` PK, category, JSON payload (`IssueReport.toMap()`), `syncedAt`, `syncAttempts`, `nextRetryAt`, `createdAt` |
+| `profile` | Single row (`row_key = 'me'`): `UserProfile` JSON |
+| `prefs` | Key-value: `language_v1`, `ward_v1`, `draft_report_v1`, `sync_meta_v1` |
+
+Legacy SharedPreferences keys (`reports_v1`, `profile_v1`) are migrated
+once on first open, then cleared. They are not written anymore.
 
 ## Sync Status
 
 - `syncedAt == null` → Pending sync
 - `syncedAt != null` → Synced to cloud
-- Failed sync → Retries with exponential backoff
+- Failed sync → exponential backoff 1s→16s, max 5 attempts, then
+  dead-letter (surfaced in My Reports → Pending Sync with Retry).
+- Idempotency: Firestore `set(..., merge: true)` keyed by `ticketId`.
+
+## Firestore Layout
+
+| Collection | Writer | Notes |
+|------------|--------|-------|
+| `issues/{ticketId}` | Citizen (create, defaults only); officer (status fields); functions (severity/points) | Rules: `firestore.rules` |
+| `issues/{ticketId}/confirmations/{uid}` | Function only (create via callable) | One per user; doc id = uid |
+| `users/{uid}` | Owner (profile fields only); functions (points/badges/role) | Rules enforce field allowlist |
+| `wards/{wardId}` | Admin SDK seed only | Read: signed-in |
+| `leaderboard/{docId}` | Functions only | Read: signed-in |
+
+Storage: `reports/{uid}/{ticketId}/...` (citizen, image ≤5 MB),
+`resolutions/{wardKey}/{ticketId}/...` (officer only).

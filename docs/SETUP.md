@@ -1,15 +1,14 @@
-# FixMyCity Setup Guide
+# FixMyCity Setup
 
 ## Prerequisites
 
-- Flutter SDK >= 3.22.0
-- Dart SDK >= 3.10.0
-- Android Studio or VS Code with Flutter extension
-- Xcode 14+ (for iOS development)
+- Flutter stable (see `flutter --version`; project developed on 3.47.5)
+- Dart SDK bundled with Flutter
+- Android Studio or VS Code with the Flutter extension
+- Android SDK platform 36 (compile/target come from `flutter.*Version`)
+- Xcode 14+ only for iOS builds (not required for Android release)
 
-## Environment Setup
-
-### 1. Clone Repository
+## Clone and Install
 
 ```bash
 git clone <repo-url>
@@ -17,106 +16,140 @@ cd FixMyCity
 flutter pub get
 ```
 
-### 2. Configure Environment Variables
+## Configuration (dart-define, never committed)
 
-Create `lib/core/env.dart` with:
+Secrets and endpoints come from `--dart-define-from-file` or repeated
+`--dart-define=` flags. See `.env.example` for the full list.
+`lib/core/config.dart` is the single reader. No `lib/core/env.dart`.
 
-```dart
-class Env {
-  static const String whatsAppNumber = String.fromEnvironment(
-    'WHATSAPP_NUMBER',
-    defaultValue: '',
-  );
-  static const String demoImageBaseUrl = String.fromEnvironment(
-    'DEMO_IMAGE_BASE_URL',
-    defaultValue: '',
-  );
-  static const bool isDemoMode = String.fromEnvironment(
-    'DEMO_MODE',
-    defaultValue: 'true',
-  ) == 'true';
-}
-```
-
-### 3. Android Setup
-
-Update `android/app/src/main/AndroidManifest.xml`:
-- Add camera permission (already present)
-- Add location permissions (already present)
-
-Update `android/app/build.gradle`:
-
-```gradle
-android {
-    compileSdkVersion 34
-    defaultConfig {
-        applicationId "com.fixmystreet.app"
-        minSdkVersion 21
-        targetSdkVersion 34
-        versionCode 1
-        versionName "1.0.0"
-    }
-}
-```
-
-### 4. iOS Setup
-
-Update `ios/Runner/Info.plist`:
-- Add camera usage description (already present)
-- Add location usage descriptions (already present)
-
-Update `ios/Podfile`:
-
-```ruby
-platform :ios, '14.0'
-use_frameworks!
-```
-
-Run `pod install` in `ios/` directory.
-
-### 5. Firebase Setup (Optional for P2)
-
-Create `google-services.json` (Android) and `GoogleService-Info.plist` (iOS)
-in `android/app/` and `ios/Runner/` respectively.
-
-## Running the App
-
-### Development Build
+Required for a prod build:
 
 ```bash
-# Android emulator
-flutter run
-
-# iOS simulator
-flutter run -d ios
-
-# Physical device
-flutter run --device-id=<device-id>
+flutter run --flavor prod \
+  --dart-define=FLAVOR=prod \
+  --dart-define=TILE_URL_TEMPLATE='https://your-provider/{z}/{x}/{y}.png' \
+  --dart-define=TILE_ATTRIBUTION='...' \
+  --dart-define=WHATSAPP_NUMBER=977XXXXXXXXX
 ```
 
-### Release Build
+Without `TILE_URL_TEMPLATE` the prod map renders no tiles (fail loud,
+see `lib/core/config.dart`). Dev/staging fall back to
+tile.openstreetmap.org — dev only.
+
+Firebase (per flavor project; dev runs offline without it):
 
 ```bash
-# Android AAB
-flutter build appbundle --release
-
-# iOS IPA
-flutter build ios --release
+--dart-define=FIREBASE_API_KEY=... \
+--dart-define=FIREBASE_AUTH_DOMAIN=... \
+--dart-define=FIREBASE_PROJECT_ID=... \
+--dart-define=FIREBASE_STORAGE_BUCKET=... \
+--dart-define=FIREBASE_MESSAGING_SENDER_ID=... \
+--dart-define=FIREBASE_APP_ID=...
 ```
 
-## Troubleshooting
+## Android Flavors
 
-### iOS build fails with "No such module"
+Defined in `android/app/build.gradle.kts`:
+
+| Flavor | applicationId |
+|--------|---------------|
+| dev | `com.fixmystreet.fixmystreet.dev` |
+| staging | `com.fixmystreet.fixmystreet.staging` |
+| prod | `com.fixmystreet.fixmystreet` |
+
+Build values come from Flutter defaults: compileSdk 36, targetSdk 36,
+minSdk 24 (Flutter 3.47 template). Verify with
+`flutter build appbundle --release` output before upload.
+Google Play currently requires target API 35+ for new apps and updates
+(verify at submission time; do not hardcode the number here).
+
+## Signing (release)
+
+Create `android/key.properties` (gitignored). The release build type
+fails fast without it — no debug-key fallback.
+
+```properties
+storeFile=/absolute/path/to/release.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+CI (tag builds) decodes `KEYSTORE_BASE64` and writes this file from
+secrets. See `.github/workflows/ci.yml`.
+
 ```bash
-cd ios && pod install && cd ..
+flutter build appbundle --release --flavor prod \
+  --dart-define=FLAVOR=prod \
+  --obfuscate --split-debug-info=build/debug-info
 ```
 
-### Android build fails with SDK issues
+Keep the split debug info with the release. Upload it to Play Console
+for deobfuscation. Never commit the keystore or `key.properties`.
+
+## Branding (BLOCKED — assets required)
+
+`assets/branding/logo.png` and `assets/branding/splashscreen.jpeg`
+are 25-byte text stubs. `assets/branding/spalshscreen.jpeg` is a real
+1512x2688 JPEG (note the misspelling). `assets/images/*.png` are stubs.
+
+Required before any release:
+
+- `assets/branding/logo.png` — real PNG, 1024x1024, transparent.
+- `assets/branding/splashscreen.jpeg` — real JPEG (or rename
+  `spalshscreen.jpeg` to the correct spelling).
+- Category images in `assets/images/` (pothole, garbage, water,
+  streetlight, placeholder, avatar).
+
+Then run:
+
 ```bash
-flutter doctor --android-licenses
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
 ```
 
-### Hot reload doesn't update code
+Config for both lives in `pubspec.yaml` (Phase 4). Do not generate a
+substitute logo; provide the real assets.
+
+## Firebase Setup
+
+1. Create three projects (dev/staging/prod) or one project with three
+   Android apps, one per flavor applicationId.
+2. Place `google-services.json` in `android/app/src/<flavor>/` per flavor
+   (gitignored). The app also accepts dart-define options (above), so
+   google-services.json is optional when defines are supplied.
+3. Deploy rules and functions:
+
 ```bash
-flutter clean && flutter pub get && flutter run
+firebase deploy --only firestore:rules,storage,functions
 ```
+
+4. Enable App Check (Play Integrity) in the console and enforce it on
+   Firestore, Storage, and Functions. The client activates Play
+   Integrity in release and the debug provider in dev
+   (`lib/core/firebase_bootstrap.dart`).
+5. Grant officer roles only (server-side, see `functions/src/index.ts`
+   `setUserRole`). Never grant from the client.
+
+Local emulator (rules tests):
+
+```bash
+npm --prefix test/rules ci
+npx firebase emulators:exec --only firestore,auth \
+  --project fixmystreet-demo "npm --prefix test/rules test"
+```
+
+## Run
+
+```bash
+flutter run --flavor dev          # offline/demo capable
+flutter analyze
+flutter test
+python3 tools/ste_check.py        # STE gate for English guides
+```
+
+## iOS (not in release scope)
+
+Android is the target platform. iOS folders exist from the Flutter
+template. Do not ship iOS until Info.plist usage descriptions, signing,
+and a Mac/Xcode environment are verified.
