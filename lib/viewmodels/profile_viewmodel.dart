@@ -41,7 +41,7 @@ class ProfileViewModel extends BaseViewModel {
   void toggleDarkMode() {
     _isDarkMode = !_isDarkMode;
     _profile = _profile.copyWith(isDarkMode: _isDarkMode);
-    _authRepository.setLanguage(_profile.language); // save profile
+    _authRepository.saveProfile(_profile);
     notifyListeners();
   }
 

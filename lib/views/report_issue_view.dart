@@ -44,6 +44,7 @@ class _ReportIssueViewState extends State<ReportIssueView> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F7),
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -259,7 +260,9 @@ class _ReportIssueViewState extends State<ReportIssueView> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${_vm.latitude!.toStringAsFixed(4)}, ${_vm.longitude!.toStringAsFixed(4)}',
+                      _vm.latitude != null && _vm.longitude != null
+                          ? '${_vm.latitude!.toStringAsFixed(4)}, ${_vm.longitude!.toStringAsFixed(4)}'
+                          : 'Location not available',
                       style: const TextStyle(
                         fontSize: 12,
                         color: Color(0xFF6E6E73),
