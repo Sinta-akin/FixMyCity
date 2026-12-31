@@ -1,14 +1,12 @@
 // FixMyStreet — Environment configuration (compile-time via --dart-define)
 // ponytail: no flutter_dotenv, no runtime .env parsing — uses String.fromEnvironment
 
-const String kDefaultWhatsAppNumber = '919876543210'; // demo fallback
-
 /// WhatsApp number in E.164 format (no +, no spaces).
-/// Set via: `flutter run --dart-define=WHATSAPP_NUMBER=919876543210`
-/// or in CI/CD pipeline.
+/// Set via: `flutter run --dart-define=WHATSAPP_NUMBER=91XXXXXXXXXX`
+/// REQUIRED for WhatsApp ticketing; empty disables the send button.
 String get whatsappNumber {
   const defined = String.fromEnvironment('WHATSAPP_NUMBER');
-  return defined.isNotEmpty ? defined : kDefaultWhatsAppNumber;
+  return defined;
 }
 
 /// Base URL for demo images. Empty = use bundled assets.

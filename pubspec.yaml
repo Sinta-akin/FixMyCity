@@ -22,3 +22,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/placeholder.png
+    - assets/images/pothole.png
+    - assets/images/garbage.png
+    - assets/images/streetlight.png
+    - assets/images/water.png
+    - assets/images/avatar.png

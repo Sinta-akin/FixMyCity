@@ -142,8 +142,7 @@ class Storage {
         lat: 28.6315,
         lng: 77.2167,
         address: 'Connaught Place, New Delhi',
-        photoPath:
-            'https://lh3.googleusercontent.com/aida/ALJJyrBVCiAN6jajYO5Bj1D7HLayrFSlW9NW6Dkha9x1pMLZSK6SZzOeJBTqpvD1evHFxHj8okHIfByRy5AhC9cMcAnOcUDuZG_Q9qbqHJciCzgc4DwNsnNqRktVoByr70-TvuPQsA2mLMpZ_DXcP0Mp1sVqa0s9hscqNpuHtaXSZEQpebq6242u5PcKutN5iERBE-dFnEy75DQIh0Zji5UPyNLyk32-i8XQPSNq1NBB1_j8bjYs7A',
+        photoPath: assetForCategory(Category.pothole),
         description:
             'Deep pothole near Block B inner circle, dangerous for two-wheelers',
         severityScore: 92,
@@ -160,8 +159,7 @@ class Storage {
         lat: 28.6280,
         lng: 77.2180,
         address: 'Janpath Market, Ward 12',
-        photoPath:
-            'https://lh3.googleusercontent.com/aida/ALJJyrDQO3RSPkR462ERG3Rb9gU21R2dIzTUYsxz_Mgg2Cz9mKoM6tkjkuQ06dBG1QWXGmnFTAHu9r1StgRfMHYpp5WtWvb9cR2gLKG_H584LDvTh6neR9Bv39_j0nkKELff0pEVoYFxvn3V4R8kltSK9Gz3gsK7LqZ7MI1zhB5DFBLgK8TtbjAZuCvlRF8NKQdX_j3OAdbvZ8CIRYmLPIBntVO5C9mUEbuzzx6jc2QvMpkXRBLhQTg',
+        photoPath: assetForCategory(Category.garbage),
         severityScore: 78,
         severityLevel: SeverityLevel.high,
         status: Status.assigned,
@@ -175,8 +173,7 @@ class Storage {
         lat: 28.6250,
         lng: 77.2100,
         address: 'Barakhamba Road, New Delhi',
-        photoPath:
-            'https://lh3.googleusercontent.com/aida/ALJJyrAlXmm3i5recP6fMGYrK2Woo5odEtWIp7540g1IC2VKcq1zxaVzGWNMIE0PrtV4IAxbo7_r4ACJahjCdkfL4K5T9JUANvFSjssqyfjAoDqLS1wiQhBrdD9JH0GVcuLMIn0Wb6Hll34vVegUjzrvozwFoQKHhECZA3-bqs3P2nLqRQ3H96LCiXffhUd2vbAfFkekfoeRhDXnWSapVlmoLEQeYAP01ZVTED9LYjJjbS6Fg3uoXIVV3w',
+        photoPath: assetForCategory(Category.waterLeakage),
         severityScore: 88,
         severityLevel: SeverityLevel.critical,
         status: Status.submitted,
@@ -191,8 +188,7 @@ class Storage {
         lat: 28.6200,
         lng: 77.2050,
         address: 'Tolstoy Marg, New Delhi',
-        photoPath:
-            'https://lh3.googleusercontent.com/aida/ALJJyrCjF0RzP8pqOcFN3kqstOQvapIRUOWxpb40x2T_6IkFWTLBBldOKXG-7ffhv1ZkMxr2AA7Loz_Xk7YmGxX2WiYITjfANggoLBQrkAlSb2S7pYD_TqyXwZ2kRjGbBmjktvU55_YdO3anqau5Pkiu6Ng8rnEFddXOeUT-SeF-k8klsld4wOcbKXqx_Nces7yI_xn6irppeVS2P18JTQn5SxaekzlrFDgQL2iRaXwOY6MT-gDRI6JbqYAVqQ',
+        photoPath: assetForCategory(Category.streetlight),
         severityScore: 62,
         severityLevel: SeverityLevel.medium,
         status: Status.assigned,
@@ -206,14 +202,12 @@ class Storage {
         lat: 28.6150,
         lng: 77.2000,
         address: 'Minto Road, Ward 12',
-        photoPath:
-            'https://lh3.googleusercontent.com/aida/ALJJyrB2Lc6du82tdr4K_DOWP3q27z_ZgZIUEW_AXS4fJ8T9DHN2Xx4y93TULp9771rDtQAD5M0R30QUeMiz53iwHx5J9hZ5or2rfT9JNKzRyt-bWfyjm3tPfzpDM67UagQ57RGKDmGI5Xbf1hwwd57Ns6GccPd2-b0ltO6nlHszvcnLk5wkp2M4Hm68wyx-gxmtX7bdqAJjxvxc1iMz_E7lIrWG9NGSfzYBtR-rnP4Syf_abtflVB4BBw',
+        photoPath: assetForCategory(Category.damagedRoad),
         severityScore: 70,
         severityLevel: SeverityLevel.high,
         status: Status.resolved,
         confirmations: 4,
-        resolutionPhotoPath:
-            'https://lh3.googleusercontent.com/aida/ALJJyrB2Lc6du82tdr4K_DOWP3q27z_ZgZIUEW_AXS4fJ8T9DHN2Xx4y93TULp9771rDtQAD5M0R30QUeMiz53iwHx5J9hZ5or2rfT9JNKzRyt-bWfyjm3tPfzpDM67UagQ57RGKDmGI5Xbf1hwwd57Ns6GccPd2-b0ltO6nlHszvcnLk5wkp2M4Hm68wyx-gxmtX7bdqAJjxvxc1iMz_E7lIrWG9NGSfzYBtR-rnP4Syf_abtflVB4BBw',
+        resolutionPhotoPath: assetForCategory(Category.damagedRoad),
         createdAt: now.subtract(const Duration(days: 2)),
         updatedAt: now.subtract(const Duration(days: 1)),
         syncedAt: now.subtract(const Duration(days: 1)),
@@ -225,8 +219,7 @@ class Storage {
         lat: 28.6330,
         lng: 77.2200,
         address: 'Outer Circle Gate 4, Connaught Place',
-        photoPath:
-            'https://lh3.googleusercontent.com/aida/ALJJyrDQO3RSPkR462ERG3Rb9gU21R2dIzTUYsxz_Mgg2Cz9mKoM6tkjkuQ06dBG1QWXGmnFTAHu9r1StgRfMHYpp5WtWvb9cR2gLKG_H584LDvTh6neR9Bv39_j0nkKELff0pEVoYFxvn3V4R8kltSK9Gz3gsK7LqZ7MI1zhB5DFBLgK8TtbjAZuCvlRF8NKQdX_j3OAdbvZ8CIRYmLPIBntVO5C9mUEbuzzx6jc2QvMpkXRBLhQTg',
+        photoPath: assetForCategory(Category.garbage),
         severityScore: 65,
         severityLevel: SeverityLevel.high,
         status: Status.submitted,
@@ -239,8 +232,7 @@ class Storage {
         lat: 28.6180,
         lng: 77.1950,
         address: 'Baba Kharak Singh Marg, New Delhi',
-        photoPath:
-            'https://lh3.googleusercontent.com/aida/ALJJyrAlXmm3i5recP6fMGYrK2Woo5odEtWIp7540g1IC2VKcq1zxaVzGWNMIE0PrtV4IAxbo7_r4ACJahjCdkfL4K5T9JUANvFSjssqyfjAoDqLS1wiQhBrdD9JH0GVcuLMIn0Wb6Hll34vVegUjzrvozwFoQKHhECZA3-bqs3P2nLqRQ3H96LCiXffhUd2vbAfFkekfoeRhDXnWSapVlmoLEQeYAP01ZVTED9LYjJjbS6Fg3uoXIVV3w',
+        photoPath: assetForCategory(Category.waterLeakage),
         severityScore: 72,
         severityLevel: SeverityLevel.high,
         status: Status.submitted,
