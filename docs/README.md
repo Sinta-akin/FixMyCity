@@ -50,11 +50,19 @@ lib/
 # Run analyzer
 flutter analyze
 
-# Format code
-dart format lib/
+# Format code (project gate: lib/ test/ integration_test/)
+dart format lib/ test/ integration_test/
 
-# Run tests
-flutter test
+# Run tests + coverage (CI gates domain/data >= 70%)
+flutter test --coverage
+
+# Firestore rules tests (emulator)
+npm --prefix test/rules ci
+firebase emulators:exec --only firestore,auth \
+  --project fixmystreet-demo "npm --prefix test/rules test"
+
+# STE check on English user guides
+python3 tools/ste_check.py
 ```
 
 ## Documentation
@@ -62,3 +70,12 @@ flutter test
 - [Architecture](ARCHITECTURE.md) - System design and patterns
 - [Setup](SETUP.md) - Environment configuration
 - [Security](SECURITY.md) - Security considerations
+- [API and Data Model](API-and-DATA-MODEL.md) - Firestore layout, Drift tables
+- [Release Checklist](RELEASE-CHECKLIST.md) - Play Console gates
+- [Runbook](RUNBOOK.md) - Incident response, rollback, key rotation
+- [Dependencies](DEPENDENCIES.md) - Package justifications and audit
+- [Threat Model](security/threat-model.md) - STRIDE analysis
+- [MASVS Checklist](security/masvs-checklist.md) - OWASP coverage with evidence
+- [User Guide (EN)](user-guide/en/USER-GUIDE.md) - Citizens
+- [Officer Guide (EN)](user-guide/en/OFFICER-GUIDE.md) - Officers
+- [STE Report](STE-REPORT.md) - Measured STE compliance results

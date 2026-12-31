@@ -4,7 +4,7 @@
 |---------|---------|---------|---------|
 | flutter | sdk: flutter | BSD-3-Clause | Core framework |
 | flutter_riverpod | ^2.5.0 | MIT | State management |
-| shared_preferences | ^2.3.0 | BSD-3-Clause | Offline storage |
+| shared_preferences | ^2.3.0 | BSD-3-Clause | Legacy migration source only (Phase 3) |
 | url_launcher | ^6.3.0 | BSD-3-Clause | WhatsApp deep links |
 | image_picker | ^1.1.0 | BSD-3-Clause | Camera/gallery photos |
 | geolocator | ^14.2.0 | MIT | GPS location |
@@ -17,7 +17,7 @@
 | image | ^4.13.1 | MIT | JPEG re-encode (EXIF strip) + resize before upload |
 | firebase_crashlytics | ^6.1.0 | Apache-2.0 | Crash reporting (guarded, no PII) |
 | firebase_messaging | ^17.1.0 | Apache-2.0 | FCM token persistence (guarded) |
-| hive_flutter (legacy) | ^1.1.0 | BSD-3-Clause | Unused leftover; scheduled removal next phase |
+| hive_flutter (legacy) | ^1.1.0 | BSD-3-Clause | Removed in Phase 4 (was unused; Drift is the store) |
 | path_provider | ^2.1.1 | BSD-3-Clause | File system paths |
 
 ## Dev Dependencies

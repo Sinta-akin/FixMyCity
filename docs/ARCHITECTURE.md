@@ -31,7 +31,8 @@ User Action → ViewModel → Service → Repository → LocalStorage
 
 - **Riverpod** for dependency injection and state
 - **ChangeNotifier** in ViewModels for UI reactivity
-- **SharedPreferences** for local persistence (Hive planned for P1)
+- **Drift (SQLite)** for local persistence (see Phase 3 note; legacy
+  SharedPreferences JSON migrated once on first open)
 
 ### Navigation
 
@@ -48,7 +49,7 @@ User Action → ViewModel → Service → Repository → LocalStorage
 - **Location**: GPS coordinates + address + landmark
 
 ### Repositories (`lib/data/repositories/`)
-- **LocalStorage**: SharedPreferences wrapper for offline cache
+- **LocalStorage**: Drift-backed offline cache (Phase 3)
 - **IssueRepository**: CRUD operations for issues
 - **AuthRepository**: Profile, points, language, badges
 - **LocationRepository**: GPS, ward resolution
@@ -61,7 +62,8 @@ User Action → ViewModel → Service → Repository → LocalStorage
 ## Offline-First Design
 
 1. **LocalStorage** is the source of truth
-2. Reports saved immediately to Hive (SharedPreferences for MVP)
+2. Reports saved immediately to Drift (SQLite); sync queue persisted
+   with `syncAttempts` + `nextRetryAt` (Phase 3)
 3. Sync service listens for connectivity changes
 4. Outbox pattern for unsynced reports
 
@@ -127,3 +129,10 @@ User Action → ViewModel → Service → Repository → LocalStorage
 - Branding: misspelled `spalshscreen.jpeg` copied to correct `splashscreen.jpeg` (1512x2688 real JPEG), misspelled file removed. `logo.png` and `assets/images/*.png` remain 25-byte stubs — launcher icons/splash generation still blocked.
 - Rules tests expanded 6→10 (emulator, all pass): officer resolve without photo denied, officer wrong-ward denied, double-confirm denied, confirm-as-other denied, signed-out read denied, leaderboard write denied.
 - Gates: analyze clean, format clean, 49 flutter tests pass, 10 rules tests pass, functions `tsc` clean, coverage 75.0% (686/915).
+
+## Phase 7 (2026-12-13) — documentation truth pass + final gates
+- Fixed stale pre-Drift text in this file (State Management, Repositories, Offline-First sections now describe Drift); SETUP branding section updated (splash renamed in Phase 6; logo/category stubs still blocked).
+- `docs/README.md`: Drift tech stack, full docs index, dev commands matching CI gates (coverage, rules emulator, STE).
+- `docs/DEPENDENCIES.md`: `shared_preferences` marked legacy-migration-only; `hive_flutter` row corrected to "removed in Phase 4".
+- Re-ran every gate on the committed tree (see commit message for output): analyze clean, format clean, 49 flutter tests, coverage 75.0%, 10 rules tests, STE 100.0% (135 sentences, 0 failing), functions `tsc` clean.
+- Unchanged external blockers: real Firebase projects + App Check console enforcement, branding assets (`logo.png` + category images are 25-byte stubs), physical-device QA, firebase-admin v14 modular migration, live auth providers, tile provider key.

@@ -89,15 +89,14 @@ for deobfuscation. Never commit the keystore or `key.properties`.
 
 ## Branding (BLOCKED — assets required)
 
-`assets/branding/logo.png` and `assets/branding/splashscreen.jpeg`
-are 25-byte text stubs. `assets/branding/spalshscreen.jpeg` is a real
-1512x2688 JPEG (note the misspelling). `assets/images/*.png` are stubs.
+`assets/branding/logo.png` is still a 25-byte text stub;
+`assets/images/*.png` are stubs. `assets/branding/splashscreen.jpeg`
+is now a real 1512x2688 JPEG (renamed from the misspelled
+`spalshscreen.jpeg` in Phase 6).
 
 Required before any release:
 
 - `assets/branding/logo.png` — real PNG, 1024x1024, transparent.
-- `assets/branding/splashscreen.jpeg` — real JPEG (or rename
-  `spalshscreen.jpeg` to the correct spelling).
 - Category images in `assets/images/` (pothole, garbage, water,
   streetlight, placeholder, avatar).
 
