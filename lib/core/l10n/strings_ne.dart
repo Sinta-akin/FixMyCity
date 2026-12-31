@@ -165,4 +165,9 @@ const Map<String, String> stringsNe = {
   'ticket_confirmed_body':
       'तपाईंको टिकट सुरक्षित भयो। वडा अधिकारीले देख्न सक्छन्।',
   'whatsapp_unavailable': 'यो वडाका लागि व्हाट्सएप नम्बर सेट गरिएको छैन',
+  'voice_unavailable': 'यस संस्करणमा भ्वाइस नोट उपलब्ध छैन।',
+  'crew_name_hint': 'क्रुको नाम (जस्तै वर्ड क्रु #४)',
+  'resolution_photo_required': 'पहिले समाधान फोटो अपलोड गर्नुहोस्',
+  'retry_sync': 'सिङ्क पुनः प्रयास गर्नुहोस्',
+  'sync_failed_dead': 'सिङ्क असफल — अनलाइन हुँदा पुनः प्रयास हुनेछ',
 };

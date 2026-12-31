@@ -1,4 +1,12 @@
 /// Location model for issue reporting
+Location locationFromMap(dynamic v) {
+  if (v is Map<String, dynamic>) return Location.fromJson(v);
+  if (v is Map) {
+    return Location.fromJson(v.cast<String, dynamic>());
+  }
+  return Location(latitude: 0, longitude: 0, address: 'Unknown');
+}
+
 class Location {
   final double latitude;
   final double longitude;
@@ -23,11 +31,11 @@ class Location {
   };
 
   factory Location.fromJson(Map<String, dynamic> json) => Location(
-    latitude: json['latitude'],
-    longitude: json['longitude'],
+    latitude: (json['latitude'] as num).toDouble(),
+    longitude: (json['longitude'] as num).toDouble(),
     address: json['address'],
     landmark: json['landmark'],
-    accuracy: json['accuracy'],
+    accuracy: (json['accuracy'] as num?)?.toDouble(),
   );
 
   Location copyWith({

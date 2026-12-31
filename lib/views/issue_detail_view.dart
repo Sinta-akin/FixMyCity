@@ -1,7 +1,10 @@
 // FixMyStreet — Issue Detail View
-// ponytail: status timeline, upvote, WhatsApp share, officer actions
+// ponytail: status timeline, confirm, WhatsApp share, officer actions
+// (assign crew / in-progress / resolve-with-photo). Officer actions only
+// render when the server claim role is officer (profile.isOfficer).
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:fixmycity/viewmodels/issue_detail_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
@@ -168,6 +171,76 @@ class _IssueDetailViewState extends State<IssueDetailView> {
                 ),
                 const SizedBox(height: 24),
                 StatusTimeline(report: issue, l10n: l10n),
+                if (_vm.isOfficer) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.s('officer_mode'),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF0D0D0F),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Assign crew (Verified → Assigned)
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: issue.status == ReportStatus.verified
+                          ? () => _promptCrew(context, l10n)
+                          : null,
+                      child: Text(l10n.s('assign_crew')),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // Mark in progress (Assigned → In Progress)
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton(
+                      onPressed: issue.status == ReportStatus.assigned
+                          ? () => _vm.markInProgress()
+                          : null,
+                      child: Text(l10n.s('mark_progress')),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  // Upload resolution photo (In Progress → Resolved).
+                  // Disabled until a photo is picked; resolve blocked server-side too.
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed:
+                          issue.status == ReportStatus.inProgress ||
+                              issue.status == ReportStatus.assigned
+                          ? () => _pickResolutionPhoto(context, l10n)
+                          : null,
+                      icon: const Icon(Icons.photo_camera),
+                      label: Text(l10n.s('upload_proof')),
+                    ),
+                  ),
+                  if (issue.resolutionPhotoPath != null &&
+                      issue.resolutionPhotoPath!.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: issue.resolutionPhotoPath!.startsWith('assets/')
+                          ? Image.asset(
+                              issue.resolutionPhotoPath!,
+                              height: 140,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                            )
+                          : Image.network(
+                              issue.resolutionPhotoPath!,
+                              height: 140,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, _, _) =>
+                                  const SizedBox(height: 140),
+                            ),
+                    ),
+                  ],
+                ],
                 const SizedBox(height: 24),
                 Row(
                   children: [
@@ -192,6 +265,44 @@ class _IssueDetailViewState extends State<IssueDetailView> {
         ],
       ),
     );
+  }
+
+  Future<void> _promptCrew(BuildContext context, AppLocalizations l10n) async {
+    final controller = TextEditingController();
+    final crew = await showDialog<String>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text(l10n.s('assign_crew')),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(hintText: l10n.s('crew_name_hint')),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.s('cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(l10n.s('assign_crew')),
+          ),
+        ],
+      ),
+    );
+    if (crew != null && crew.isNotEmpty && context.mounted) {
+      await _vm.assignCrew(crew);
+    }
+  }
+
+  Future<void> _pickResolutionPhoto(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    final picker = ImagePicker();
+    final file = await picker.pickImage(source: ImageSource.gallery);
+    if (file == null || !context.mounted) return;
+    await _vm.uploadResolutionPhoto(file.path);
   }
 
   Color _statusColor(ReportStatus s) => switch (s) {

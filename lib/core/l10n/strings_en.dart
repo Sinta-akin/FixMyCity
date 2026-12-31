@@ -164,4 +164,9 @@ const Map<String, String> stringsEn = {
   'ticket_confirmed_body':
       'Your ticket is saved. Ward officers can now see it.',
   'whatsapp_unavailable': 'WhatsApp number not configured for this ward',
+  'voice_unavailable': 'Voice notes are not available in this build yet.',
+  'crew_name_hint': 'Crew name (e.g. Ward Crew #4)',
+  'resolution_photo_required': 'Upload a resolution photo first',
+  'retry_sync': 'Retry sync',
+  'sync_failed_dead': 'Sync failed — will retry when online',
 };
