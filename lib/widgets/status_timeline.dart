@@ -32,9 +32,6 @@ class StatusTimeline extends StatelessWidget {
   }
 
   List<_TimelineStep> _buildSteps(IssueReport r, AppLocalizations l) {
-    final label = l.locale.languageCode == 'ne'
-        ? _neLabel(r.status)
-        : r.status.labelEn;
     return [
       _TimelineStep(ReportStatus.submitted, l.s('status_submitted'), r.createdAt, done: true),
       _TimelineStep(ReportStatus.verified, l.s('status_verified'), r.createdAt, done: r.status.index >= ReportStatus.verified.index),

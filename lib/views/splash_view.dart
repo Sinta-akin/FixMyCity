@@ -1,11 +1,8 @@
 // FixMyStreet — Splash View (Apple HIG motion design)
 // ponytail: zero force-unwraps, all AnimationControllers disposed
 
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fixmycity/core/theme.dart';
-import 'package:fixmycity/viewmodels/splash_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/views/home_view.dart';
 
@@ -28,9 +25,6 @@ class _SplashViewState extends State<SplashView>
   late Animation<double> _subtitleTranslateY;
   late Animation<double> _gridOpacity;
   late Animation<double> _pulseScale;
-
-  bool _initialized = false;
-  bool _hasError = false;
 
   @override
   void initState() {
@@ -96,13 +90,8 @@ class _SplashViewState extends State<SplashView>
   }
 
   Future<void> _startup() async {
-    final splashVM = AppDI.instance.splashViewModel;
-    await splashVM.initialize();
+    await AppDI.instance.splashViewModel.initialize();
     if (!mounted) return;
-    setState(() {
-      _initialized = splashVM.initialized;
-      _hasError = splashVM.hasError;
-    });
     await Future.delayed(const Duration(milliseconds: 1800));
     if (!mounted) return;
     _navigateHome();
@@ -135,7 +124,7 @@ class _SplashViewState extends State<SplashView>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -173,22 +162,10 @@ class _SplashViewState extends State<SplashView>
                               ),
                             );
                           },
-                          child: Container(
+                          child: Image.asset(
+                            'assets/images/logo.png',
                             width: 88,
                             height: 88,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(24),
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF007AFF), Color(0xFF2D55)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.location_on,
-                              size: 36,
-                              color: Colors.white,
-                            ),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -307,7 +284,7 @@ class _SplashViewState extends State<SplashView>
                                   height: 8,
                                   decoration: BoxDecoration(
                                     color: const Color(0xFF007AFF)
-                                        .withOpacity(progress),
+                                        .withValues(alpha: progress),
                                     shape: BoxShape.circle,
                                   ),
                                 );
@@ -334,15 +311,15 @@ class _TopoContourPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFF007AFF).withOpacity(0.08)
+      ..color = const Color(0xFF007AFF).withValues(alpha: 0.08)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
-    final center = Offset(size.width * 0.7, size.height * 0.3);
-    for (int i = 1; i <= 6; i++) {
-      final radius = i * 22.0;
+    final center = Offset(size.width * 0.85, size.height * 0.15);
+    for (int i = 1; i <= 8; i++) {
+      final radius = i * 26.0;
       final startAngle = -3.14159 / 2;
-      final sweepAngle = 3.14159;
+      final sweepAngle = 3.14159 * 0.85;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         startAngle,
@@ -370,7 +347,7 @@ class _MapGridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final gridPaint = Paint()
-      ..color = const Color(0xFF007AFF).withOpacity(0.10)
+      ..color = const Color(0xFF007AFF).withValues(alpha: 0.10)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
 
@@ -396,7 +373,7 @@ class _MapGridPainter extends CustomPainter {
 
     // Glowing location pulse dot at intersection
     final pulsePaint = Paint()
-      ..color = pulseColor.withOpacity(0.6)
+      ..color = pulseColor.withValues(alpha: 0.6)
       ..style = PaintingStyle.fill;
 
     final centerX = size.width * 0.5;
@@ -412,7 +389,7 @@ class _MapGridPainter extends CustomPainter {
       Offset(centerX, centerY),
       10 * pulseScale,
       Paint()
-        ..color = pulseColor.withOpacity(0.2)
+        ..color = pulseColor.withValues(alpha: 0.2)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );

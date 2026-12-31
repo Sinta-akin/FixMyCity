@@ -15,7 +15,6 @@ class LanguageToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final isNe = currentLang == 'ne';
     return Container(
       decoration: BoxDecoration(

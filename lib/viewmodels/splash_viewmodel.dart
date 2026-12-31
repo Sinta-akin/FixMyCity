@@ -3,7 +3,6 @@
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/data/repositories/issue_repository.dart';
 
 class SplashViewModel extends ChangeNotifier {
