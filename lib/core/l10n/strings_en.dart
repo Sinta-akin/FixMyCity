@@ -107,4 +107,7 @@ const Map<String, String> stringsEn = {
   'delete': 'Delete',
   'save': 'Save',
   'close': 'Close',
+  'dark_mode': 'Dark Mode',
+  'light_mode': 'Light Mode',
+  'theme_mode': 'Theme Mode',
 };

@@ -107,4 +107,7 @@ const Map<String, String> stringsNe = {
   'delete': 'मेटाउनुहोस्',
   'save': 'सुरक्षित गर्नुहोस्',
   'close': 'बन्द गर्नुहोस्',
+  'dark_mode': 'अँध्यारो मोड',
+  'light_mode': 'उज्यालो मोड',
+  'theme_mode': 'थीम मोड',
 };

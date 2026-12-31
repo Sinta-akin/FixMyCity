@@ -13,6 +13,7 @@ class UserProfile with BaseModel<UserProfile> {
     this.badges = const [],
     this.language = 'en',
     this.ward,
+    this.isDarkMode = false,
   });
 
   final String id;
@@ -21,6 +22,7 @@ class UserProfile with BaseModel<UserProfile> {
   final List<String> badges;
   String language;
   Ward? ward;
+  bool isDarkMode;
 
   void addPoints(int p) => points += p;
 
@@ -39,6 +41,7 @@ class UserProfile with BaseModel<UserProfile> {
       'badges': badges,
       'language': language,
       'ward': ward?.toMap(),
+      'isDarkMode': isDarkMode,
     };
   }
 
@@ -51,6 +54,7 @@ class UserProfile with BaseModel<UserProfile> {
       badges: (map['badges'] as List?)?.map((e) => e as String).toList() ?? [],
       language: map['language'] as String? ?? 'en',
       ward: map['ward'] != null ? Ward.fromJson(map['ward']) : null,
+      isDarkMode: map['isDarkMode'] as bool? ?? false,
     );
   }
 
@@ -62,6 +66,7 @@ class UserProfile with BaseModel<UserProfile> {
       badges: (map['badges'] as List?)?.map((e) => e as String).toList() ?? [],
       language: map['language'] as String? ?? 'en',
       ward: map['ward'] != null ? Ward.fromJson(map['ward']) : null,
+      isDarkMode: map['isDarkMode'] as bool? ?? false,
     );
   }
 
@@ -71,6 +76,7 @@ class UserProfile with BaseModel<UserProfile> {
     List<String>? badges,
     String? language,
     Ward? ward,
+    bool? isDarkMode,
   }) {
     return UserProfile(
       id: id,
@@ -79,6 +85,7 @@ class UserProfile with BaseModel<UserProfile> {
       badges: badges ?? this.badges,
       language: language ?? this.language,
       ward: ward ?? this.ward,
+      isDarkMode: isDarkMode ?? this.isDarkMode,
     );
   }
 

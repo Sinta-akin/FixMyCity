@@ -126,3 +126,127 @@ final ThemeData fixMyStreetLightTheme = ThemeData(
     shape: StadiumBorder(side: BorderSide(color: Color(0x0D000000), width: 0.5)),
   ),
 );
+
+/// Dark mode — charcoal canvas, elevated slate surfaces, hairline borders.
+final ThemeData fixMyStreetDarkTheme = ThemeData(
+  useMaterial3: true,
+  brightness: Brightness.dark,
+  colorScheme: const ColorScheme(
+    brightness: Brightness.dark,
+    primary: Color(0xFF007AFF),        // System Blue
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFF004A99),
+    onPrimaryContainer: Color(0xFFC6E0FF),
+    secondary: Color(0xFF8E8E93),
+    onSecondary: Color(0xFFFFFFFF),
+    secondaryContainer: Color(0xFF1C1C1E),
+    onSecondaryContainer: Color(0xFFE5E5EA),
+    tertiary: Color(0xFFFF9F0A),       // Warm Amber
+    onTertiary: Color(0xFF000000),
+    error: Color(0xFFFF3B30),          // Crimson
+    onError: Color(0xFFFFFFFF),
+    background: Color(0xFF000000),     // Deep charcoal
+    onBackground: Color(0xFFF5F5F7),
+    surface: Color(0xFF1C1C1E),        // Elevated slate
+    onSurface: Color(0xFFF5F5F7),
+    surfaceVariant: Color(0xFF2C2C2E),
+    onSurfaceVariant: Color(0xFF8E8E93),
+    outline: Color(0x3A3A3C),          // Hairline dark
+    outlineVariant: Color(0x4A4A4C),
+    inverseSurface: Color(0xFFF5F5F7),
+    onInverseSurface: Color(0xFF0D0D0F),
+    inversePrimary: Color(0xFF3A9AFF),
+    surfaceTint: Colors.transparent,
+  ),
+  scaffoldBackgroundColor: const Color(0xFF000000),
+  cardColor: const Color(0xFF1C1C1E),
+  dividerColor: const Color(0x3A3A3C),
+  fontFamily: 'Inter',
+  textTheme: const TextTheme(
+    displayLarge: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -0.5),
+    headlineMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.25),
+    titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, letterSpacing: 0),
+    titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: 0),
+    bodyLarge: TextStyle(fontSize: 17, fontWeight: FontWeight.w400, letterSpacing: 0),
+    bodyMedium: TextStyle(fontSize: 15, fontWeight: FontWeight.w400, letterSpacing: 0),
+    bodySmall: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, letterSpacing: 0),
+    labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 0.1),
+    labelMedium: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 0.2),
+    labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.3),
+  ),
+  elevatedButtonTheme: ElevatedButtonThemeData(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: const Color(0xFF007AFF),
+      foregroundColor: Colors.white,
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+    ),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: const Color(0xFF007AFF),
+      side: const BorderSide(color: Color(0xFF007AFF), width: 1),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+    ),
+  ),
+  textButtonTheme: TextButtonThemeData(
+    style: TextButton.styleFrom(
+      foregroundColor: const Color(0xFF007AFF),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+    ),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: const Color(0xFF2C2C2E),
+    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0x4A4A4C), width: 0.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0x4A4A4C), width: 0.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1),
+    ),
+    hintStyle: TextStyle(color: const Color(0xFF8E8E93), fontSize: 15),
+  ),
+  cardTheme: CardThemeData(
+    color: const Color(0xFF1C1C1E),
+    elevation: 0,
+    shadowColor: Colors.transparent,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: Color(0x3A3A3C), width: 0.5),
+    ),
+    margin: EdgeInsets.zero,
+  ),
+  bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+    backgroundColor: Color(0xFF1C1C1E),
+    elevation: 0,
+    type: BottomNavigationBarType.fixed,
+    selectedItemColor: Color(0xFF007AFF),
+    unselectedItemColor: Color(0xFF8E8E93),
+    selectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+    unselectedLabelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+  ),
+  chipTheme: const ChipThemeData(
+    backgroundColor: Color(0xFF2C2C2E),
+    selectedColor: Color(0xFF007AFF),
+    secondarySelectedColor: Color(0xFF3A9AFF),
+    disabledColor: Color(0xFF2C2C2E),
+    labelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+    secondaryLabelStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    shape: StadiumBorder(side: BorderSide(color: Color(0x4A4A4C), width: 0.5)),
+  ),
+);
