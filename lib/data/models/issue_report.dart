@@ -204,7 +204,9 @@ class IssueReport with BaseModel<IssueReport> {
         (e) => e.name == map['category'],
         orElse: () => IssueCategory.other,
       ),
-      location: Location.fromJson(map['location'] as Map<String, dynamic>),
+      location: map['location'] != null
+          ? Location.fromJson(map['location'] as Map<String, dynamic>)
+          : Location(latitude: 0, longitude: 0, address: 'Unknown'),
       description: map['description'] as String? ?? '',
       status: ReportStatus.values.firstWhere(
         (e) => e.name == map['status'],
@@ -218,7 +220,9 @@ class IssueReport with BaseModel<IssueReport> {
       confirmations: map['confirmations'] as int? ?? 0,
       photoPath: map['photo_path'] as String?,
       resolutionPhotoPath: map['resolution_photo_path'] as String?,
-      createdAt: DateTime.parse(map['created_at'] as String),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'] as String)
+          : DateTime.now(),
       updatedAt: map['updated_at'] != null
           ? DateTime.parse(map['updated_at'] as String)
           : null,
@@ -236,7 +240,9 @@ class IssueReport with BaseModel<IssueReport> {
         (e) => e.name == map['category'],
         orElse: () => IssueCategory.other,
       ),
-      location: Location.fromJson(map['location'] as Map<String, dynamic>),
+      location: map['location'] != null
+          ? Location.fromJson(map['location'] as Map<String, dynamic>)
+          : Location(latitude: 0, longitude: 0, address: 'Unknown'),
       description: map['description'] as String? ?? '',
       status: ReportStatus.values.firstWhere(
         (e) => e.name == map['status'],
@@ -250,7 +256,9 @@ class IssueReport with BaseModel<IssueReport> {
       confirmations: map['confirmations'] as int? ?? 0,
       photoPath: map['photo_path'] as String?,
       resolutionPhotoPath: map['resolution_photo_path'] as String?,
-      createdAt: DateTime.parse(map['created_at'] as String),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'] as String)
+          : DateTime.now(),
       updatedAt: map['updated_at'] != null
           ? DateTime.parse(map['updated_at'] as String)
           : null,
@@ -358,7 +366,9 @@ class StatusUpdate with BaseModel<StatusUpdate> {
       ),
       note: map['note'] as String?,
       photoPath: map['photo_path'] as String?,
-      createdAt: DateTime.parse(map['created_at'] as String),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'] as String)
+          : DateTime.now(),
     );
   }
 
@@ -371,7 +381,9 @@ class StatusUpdate with BaseModel<StatusUpdate> {
       ),
       note: map['note'] as String?,
       photoPath: map['photo_path'] as String?,
-      createdAt: DateTime.parse(map['created_at'] as String),
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'] as String)
+          : DateTime.now(),
     );
   }
 }

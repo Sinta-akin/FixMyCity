@@ -5,6 +5,7 @@ import 'package:fixmycity/data/repositories/auth_repository.dart';
 import 'package:fixmycity/data/repositories/issue_repository.dart';
 import 'package:fixmycity/data/repositories/location_repository.dart';
 import 'package:fixmycity/data/repositories/local_storage.dart';
+import 'package:fixmycity/viewmodels/splash_viewmodel.dart';
 
 class AppDI {
   AppDI._();
@@ -15,6 +16,7 @@ class AppDI {
   late final IssueRepository issueRepository;
   late final LocationRepository locationRepository;
   late final AuthRepository authRepository;
+  late final SplashViewModel splashViewModel;
 
   static Future<void> init() async {
     _instance = AppDI._();
@@ -22,7 +24,9 @@ class AppDI {
     _instance!..localStorage = storage
       ..issueRepository = IssueRepository(storage)
       ..locationRepository = LocationRepository(storage)
-      ..authRepository = AuthRepository(storage);
+      ..authRepository = AuthRepository(storage)
+      ..splashViewModel = SplashViewModel(_instance!.issueRepository);
     await _instance!.issueRepository.seedIfEmpty();
+    await _instance!.splashViewModel.initialize();
   }
 }

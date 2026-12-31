@@ -14,7 +14,7 @@ class AppBottomNav extends StatelessWidget {
   });
   final int currentIndex;
   final ValueChanged<int> onTap;
-  final AppLocalizations l10n;
+  final AppLocalizations? l10n;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +39,7 @@ class AppBottomNav extends StatelessWidget {
               _NavItem(
                 icon: Icons.explore_outlined,
                 activeIcon: Icons.explore,
-                label: l10n.s('home'),
+                label: l10n?.s('home') ?? 'Home',
                 index: 0,
                 currentIndex: currentIndex,
                 onTap: onTap,
@@ -47,7 +47,7 @@ class AppBottomNav extends StatelessWidget {
               _NavItem(
                 icon: Icons.map_outlined,
                 activeIcon: Icons.map,
-                label: l10n.s('map'),
+                label: l10n?.s('map') ?? 'Map',
                 index: 1,
                 currentIndex: currentIndex,
                 onTap: onTap,
@@ -56,7 +56,7 @@ class AppBottomNav extends StatelessWidget {
               _NavItem(
                 icon: Icons.assignment_outlined,
                 activeIcon: Icons.assignment,
-                label: l10n.s('my_reports_tab'),
+                label: l10n?.s('my_reports_tab') ?? 'My Reports',
                 index: 3,
                 currentIndex: currentIndex,
                 onTap: onTap,
@@ -64,7 +64,7 @@ class AppBottomNav extends StatelessWidget {
               _NavItem(
                 icon: Icons.person_outlined,
                 activeIcon: Icons.person,
-                label: l10n.s('profile_tab'),
+                label: l10n?.s('profile_tab') ?? 'Profile',
                 index: 4,
                 currentIndex: currentIndex,
                 onTap: onTap,
