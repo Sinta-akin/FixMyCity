@@ -170,4 +170,20 @@ const Map<String, String> stringsNe = {
   'resolution_photo_required': 'पहिले समाधान फोटो अपलोड गर्नुहोस्',
   'retry_sync': 'सिङ्क पुनः प्रयास गर्नुहोस्',
   'sync_failed_dead': 'सिङ्क असफल — अनलाइन हुँदा पुनः प्रयास हुनेछ',
+  'sign_in_title': 'FixMyCity मा साइन इन गर्नुहोस्',
+  'sign_in_subtitle':
+      'तपाईंको वडाको समस्या दर्ता गर्नुहोस् र समाधान ट्र्याक गर्नुहोस्।',
+  'sign_in_google': 'Google बाट अगाडि बढ्नुहोस्',
+  'sign_in_email_or': 'वा',
+  'sign_in_email_hint': 'इमेल ठेगाना',
+  'sign_in_email_button': 'साइन-इन लिङ्क इमेल गर्नुहोस्',
+  'sign_in_email_sent': 'साइन-इन लिङ्क पठाइयो। तपाईंको इमेल जाँच गर्नुहोस्।',
+  'sign_in_email_needed':
+      'साइन-इन लिङ्कका लागि प्रयोग गरेको इमेल ठेगाना चाहिन्छ।',
+  'sign_in_invalid_email': 'मान्य इमेल ठेगाना हाल्नुहोस्।',
+  'sign_in_skip': 'खाता बिना अगाडि बढ्नुहोस्',
+  'sign_in_error': 'साइन-इन असफल भयो। कृपया फेरि प्रयास गर्नुहोस्।',
+  'sign_in_cancelled': 'साइन-इन रद्द भयो।',
+  'sign_out': 'साइन आउट',
+  'signed_in_as': 'साइन इन भएको',
 };

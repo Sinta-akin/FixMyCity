@@ -51,6 +51,24 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Google Sign-In (google_sign_in_ios): GIDClientID + reversed-client-ID
+	     URL scheme come from GoogleService-Info.plist AFTER enabling Google
+	     Sign-In in the Firebase console (creates OAuth clients). Placeholder
+	     values below MUST be replaced then — sign-in fails until they are.
+	     See docs/SETUP.md. -->
+	<key>GIDClientID</key>
+	<string>REPLACE_AFTER_ENABLING_GOOGLE_SIGN_IN</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.REPLACE_WITH_REVERSED_CLIENT_ID</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>App requires camera access to capture issue photos</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

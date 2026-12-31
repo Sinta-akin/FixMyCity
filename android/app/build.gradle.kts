@@ -3,6 +3,9 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
+    // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -26,22 +29,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    flavorDimensions += "env"
-    productFlavors {
-        create("dev") {
-            dimension = "env"
-            applicationId = "com.fixmystreet.fixmystreet.dev"
-        }
-        create("staging") {
-            dimension = "env"
-            applicationId = "com.fixmystreet.fixmystreet.staging"
-        }
-        create("prod") {
-            dimension = "env"
-            applicationId = "com.fixmystreet.fixmystreet"
-        }
     }
 
     defaultConfig {
