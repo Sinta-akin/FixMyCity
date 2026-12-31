@@ -1,6 +1,7 @@
 // FixMyStreet — Splash View (Apple HIG motion design)
 // ponytail: zero force-unwraps, all AnimationControllers disposed
 
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fixmycity/core/di.dart';
@@ -86,6 +87,8 @@ class _SplashViewState extends State<SplashView>
       }
     });
 
+    _controller.forward();
+
     _startup();
   }
 
@@ -124,7 +127,7 @@ class _SplashViewState extends State<SplashView>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: const Color(0xFFF5F5F7),
       body: SafeArea(
         child: Column(
           children: [
@@ -169,7 +172,7 @@ class _SplashViewState extends State<SplashView>
                           ),
                         ),
                         const SizedBox(height: 16),
-                        // Title: FixMyCity — FixMy (#1C1C1E), City (#007AFF)
+                        // Title: FixMy (#1C1C1E) + City (#007AFF)
                         AnimatedBuilder(
                           animation: _controller,
                           builder: (_, child) {
@@ -193,9 +196,7 @@ class _SplashViewState extends State<SplashView>
                               children: [
                                 TextSpan(
                                   text: 'City',
-                                  style: TextStyle(
-                                    color: Color(0xFF007AFF),
-                                  ),
+                                  style: TextStyle(color: Color(0xFF007AFF)),
                                 ),
                               ],
                             ),
@@ -283,8 +284,9 @@ class _SplashViewState extends State<SplashView>
                                   width: 8,
                                   height: 8,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF007AFF)
-                                        .withValues(alpha: progress),
+                                    color:
+                                        const Color(0xFF007AFF)
+                                            .withValues(alpha: progress),
                                     shape: BoxShape.circle,
                                   ),
                                 );
