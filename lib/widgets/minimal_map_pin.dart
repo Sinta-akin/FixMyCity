@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class MinimalMapPin extends StatelessWidget {
   const MinimalMapPin({super.key, required this.report, required this.onTap});
@@ -11,6 +12,7 @@ class MinimalMapPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final color = report.severityLevel.colorEn;
     return GestureDetector(
       onTap: onTap,
@@ -44,14 +46,14 @@ class MinimalMapPin extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0x0D000000), width: 0.5),
+              border: Border.all(color: theme.hairlineBorder, width: 0.5),
             ),
             child: Text(
               report.shortTicketId,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 9,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0D0D0F),
+                color: theme.darkBackground,
               ),
             ),
           ),

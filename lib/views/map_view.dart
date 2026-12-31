@@ -2,6 +2,7 @@
 // ponytail: thin view, reactive to MapViewModel
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:fixmycity/viewmodels/map_viewmodel.dart';
@@ -45,9 +46,10 @@ class _MapViewState extends State<MapView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8F7),
+      backgroundColor: theme.background,
       body: Stack(
         children: [
           // Map
@@ -72,7 +74,7 @@ class _MapViewState extends State<MapView> {
                   )
                 else
                   // Prod misconfig: no tiles instead of hammering OSM.
-                  const ColoredBox(color: Color(0xFFE8ECEF)),
+                  ColoredBox(color: theme.mapPlaceholder),
                 ..._vm.visibleIssues.map((issue) {
                   final pos = LatLng(
                     issue.location.latitude,
@@ -148,7 +150,7 @@ class _MapViewState extends State<MapView> {
               ),
               child: Text(
                 tileAttribution,
-                style: const TextStyle(fontSize: 10, color: Color(0xFF6E6E73)),
+                style: TextStyle(fontSize: 10, color: theme.labelSecondary),
               ),
             ),
           ),
@@ -164,7 +166,7 @@ class _MapViewState extends State<MapView> {
                 );
               },
               backgroundColor: Colors.white,
-              foregroundColor: const Color(0xFF007AFF),
+              foregroundColor: theme.systemBlue,
               elevation: 0,
               child: const Icon(Icons.my_location, size: 18),
             ),
@@ -195,6 +197,7 @@ class _BottomSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -203,7 +206,7 @@ class _BottomSheetContent extends StatelessWidget {
           width: 36,
           height: 4,
           decoration: BoxDecoration(
-            color: const Color(0xFFF2F2F7),
+            color: theme.fill,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -222,9 +225,9 @@ class _BottomSheetContent extends StatelessWidget {
               const Spacer(),
               Text(
                 '${vm.visibleIssues.length} issues',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF6E6E73),
+                  color: theme.labelSecondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -255,6 +258,7 @@ class _DetailSheetContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final color = report.severityLevel.colorEn;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -264,7 +268,7 @@ class _DetailSheetContent extends StatelessWidget {
           width: 36,
           height: 4,
           decoration: BoxDecoration(
-            color: const Color(0xFFF2F2F7),
+            color: theme.fill,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -319,28 +323,28 @@ class _DetailSheetContent extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 report.ticketId,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF8E8E93),
+                  color: theme.systemGray,
                   fontFamily: 'monospace',
                 ),
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on_outlined,
                     size: 16,
-                    color: Color(0xFF6E6E73),
+                    color: theme.labelSecondary,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       report.displayAddress,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF0D0D0F),
+                        color: theme.darkBackground,
                       ),
                     ),
                   ),

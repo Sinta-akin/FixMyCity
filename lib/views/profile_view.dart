@@ -2,6 +2,7 @@
 // ponytail: profile, points, badges, language, settings
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 import 'package:fixmycity/viewmodels/profile_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/data/models/user_profile.dart';
@@ -41,13 +42,14 @@ class _ProfileViewState extends State<ProfileView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8F7),
+      backgroundColor: theme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: const Color(0xFF0D0D0F),
+        foregroundColor: theme.darkBackground,
         title: Text(
           l10n.s('profile'),
           style: const TextStyle(
@@ -66,7 +68,7 @@ class _ProfileViewState extends State<ProfileView> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF137547),
+                    color: theme.primary,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -96,10 +98,10 @@ class _ProfileViewState extends State<ProfileView> {
                             const SizedBox(height: 4),
                             Text(
                               '${_vm.points} ${l10n.s('points')}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFFE5F1FF),
+                                color: theme.selectedFill,
                               ),
                             ),
                           ],
@@ -144,10 +146,7 @@ class _ProfileViewState extends State<ProfileView> {
                   child: Column(
                     children: [
                       ListTile(
-                        leading: const Icon(
-                          Icons.translate,
-                          color: Color(0xFF007AFF),
-                        ),
+                        leading: Icon(Icons.translate, color: theme.systemBlue),
                         title: Text(l10n.s('language')),
                         trailing: LanguageToggle(
                           currentLang: _vm.language,
@@ -158,21 +157,21 @@ class _ProfileViewState extends State<ProfileView> {
                       ListTile(
                         leading: Icon(
                           _vm.isDarkMode ? Icons.dark_mode : Icons.light_mode,
-                          color: const Color(0xFF007AFF),
+                          color: theme.systemBlue,
                         ),
                         title: Text(
                           _vm.isDarkMode
                               ? l10n.s('dark_mode')
                               : l10n.s('light_mode'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF007AFF),
+                            color: theme.systemBlue,
                           ),
                         ),
                         trailing: Switch(
                           value: _vm.isDarkMode,
                           onChanged: (_) => _vm.toggleDarkMode(),
-                          activeTrackColor: const Color(0xFF007AFF),
+                          activeTrackColor: theme.systemBlue,
                         ),
                       ),
                       const Divider(height: 1),
@@ -208,29 +207,29 @@ class _ProfileViewState extends State<ProfileView> {
                         onTap: () => _exportData(context, l10n),
                       ),
                       ListTile(
-                        leading: const Icon(
+                        leading: Icon(
                           Icons.delete_forever_outlined,
-                          color: Color(0xFFFF3B30),
+                          color: theme.systemRed,
                         ),
                         title: Text(
                           l10n.s('delete_account'),
-                          style: const TextStyle(color: Color(0xFFFF3B30)),
+                          style: TextStyle(color: theme.systemRed),
                         ),
                         onTap: () => _confirmDelete(context, l10n),
                       ),
                       const Divider(height: 1),
                       ListTile(
-                        leading: const Icon(
+                        leading: Icon(
                           Icons.admin_panel_settings_outlined,
-                          color: Color(0xFF007AFF),
+                          color: theme.systemBlue,
                         ),
                         title: Text(
                           _vm.isOfficerMode
                               ? l10n.s('role_officer')
                               : l10n.s('role_citizen'),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF007AFF),
+                            color: theme.systemBlue,
                           ),
                         ),
                         subtitle: _vm.isOfficerMode
@@ -239,10 +238,7 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                       const Divider(height: 1),
                       ListTile(
-                        leading: const Icon(
-                          Icons.sync,
-                          color: Color(0xFF007AFF),
-                        ),
+                        leading: Icon(Icons.sync, color: theme.systemBlue),
                         title: Text(
                           _vm.pendingSyncCount > 0
                               ? '${l10n.s('pending_sync')} (${_vm.pendingSyncCount})'
@@ -254,15 +250,15 @@ class _ProfileViewState extends State<ProfileView> {
                       if (isDemoMode) ...[
                         const Divider(height: 1),
                         ListTile(
-                          leading: const Icon(
+                          leading: Icon(
                             Icons.restart_alt,
-                            color: Color(0xFFFF3B30),
+                            color: theme.systemRed,
                           ),
                           title: Text(
                             l10n.s('reset_demo'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFFFF3B30),
+                              color: theme.systemRed,
                             ),
                           ),
                           onTap: () => _showResetConfirm(context, l10n),
@@ -319,6 +315,7 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   void _confirmDelete(BuildContext context, AppLocalizations l10n) {
+    final theme = context.fixTheme;
     showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
@@ -338,7 +335,7 @@ class _ProfileViewState extends State<ProfileView> {
             },
             child: Text(
               l10n.s('delete'),
-              style: const TextStyle(color: Color(0xFFFF3B30)),
+              style: TextStyle(color: theme.systemRed),
             ),
           ),
         ],

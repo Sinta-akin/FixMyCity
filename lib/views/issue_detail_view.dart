@@ -4,6 +4,7 @@
 // render when the server claim role is officer (profile.isOfficer).
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:fixmycity/viewmodels/issue_detail_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
@@ -45,6 +46,7 @@ class _IssueDetailViewState extends State<IssueDetailView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final l10n = AppLocalizations.of(context);
     final issue = _vm.issue;
     if (issue == null) {
@@ -56,11 +58,11 @@ class _IssueDetailViewState extends State<IssueDetailView> {
     final color = issue.severityLevel.colorEn;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8F7),
+      backgroundColor: theme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: const Color(0xFF0D0D0F),
+        foregroundColor: theme.darkBackground,
         leading: IconButton(
           icon: const Icon(Icons.chevron_left, size: 24),
           onPressed: () => Navigator.pop(context),
@@ -124,34 +126,31 @@ class _IssueDetailViewState extends State<IssueDetailView> {
                     ),
                     StatusChip(
                       label: issue.status.labelEn,
-                      color: _statusColor(issue.status),
+                      color: _statusColor(issue.status, theme),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
                   issue.displayAddress,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Color(0xFF6E6E73),
-                  ),
+                  style: TextStyle(fontSize: 14, color: theme.labelSecondary),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   issue.description,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
-                    color: Color(0xFF0D0D0F),
+                    color: theme.darkBackground,
                     height: 1.5,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   '${issue.confirmations} ${l10n.s('confirm_issue').split('(')[0].trim()}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF6E6E73),
+                    color: theme.labelSecondary,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -175,10 +174,10 @@ class _IssueDetailViewState extends State<IssueDetailView> {
                   const SizedBox(height: 24),
                   Text(
                     l10n.s('officer_mode'),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF0D0D0F),
+                      color: theme.darkBackground,
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -305,11 +304,12 @@ class _IssueDetailViewState extends State<IssueDetailView> {
     await _vm.uploadResolutionPhoto(file.path);
   }
 
-  Color _statusColor(ReportStatus s) => switch (s) {
-    ReportStatus.submitted => const Color(0xFF8E8E93),
-    ReportStatus.verified => const Color(0xFF007AFF),
-    ReportStatus.assigned => const Color(0xFF007AFF),
-    ReportStatus.inProgress => const Color(0xFFFF9F0A),
-    ReportStatus.resolved => const Color(0xFF34C759),
-  };
+  Color _statusColor(ReportStatus s, FixMyCityThemeExtension theme) =>
+      switch (s) {
+        ReportStatus.submitted => theme.systemGray,
+        ReportStatus.verified => theme.systemBlue,
+        ReportStatus.assigned => theme.systemBlue,
+        ReportStatus.inProgress => theme.systemOrange,
+        ReportStatus.resolved => theme.systemGreen,
+      };
 }

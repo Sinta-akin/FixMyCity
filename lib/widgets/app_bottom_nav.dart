@@ -4,6 +4,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -22,6 +23,7 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return ClipRRect(
       borderRadius: const BorderRadius.only(
         topLeft: Radius.circular(24),
@@ -33,8 +35,8 @@ class AppBottomNav extends StatelessWidget {
           height: 72,
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.85),
-            border: const Border(
-              top: BorderSide(color: Color(0x0D000000), width: 0.5),
+            border: Border(
+              top: BorderSide(color: theme.hairlineBorder, width: 0.5),
             ),
           ),
           child: Row(
@@ -108,24 +110,22 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final active = currentIndex == index;
+    final color = active ? theme.systemBlue : theme.systemGray;
     return GestureDetector(
       onTap: () => onTap(index),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            active ? activeIcon : icon,
-            size: 22,
-            color: active ? const Color(0xFF007AFF) : const Color(0xFF8E8E93),
-          ),
+          Icon(active ? activeIcon : icon, size: 22, color: color),
           const SizedBox(height: 2),
           Text(
             label,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: active ? const Color(0xFF007AFF) : const Color(0xFF8E8E93),
+              color: color,
             ),
           ),
         ],

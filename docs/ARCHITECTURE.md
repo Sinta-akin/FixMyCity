@@ -120,3 +120,10 @@ User Action → ViewModel → Service → Repository → LocalStorage
 - CI: added `osv` job (google/osv-scanner-action, blocking), `functions-build` job; fixed rules job (was `npx --prefix` with no firebase-tools installed → now installs firebase-tools@^15). Local osv scan: 26 vulns → bumps/overrides → clean.
 - Gates: analyze clean, format clean, 49 flutter tests pass, 6 rules tests pass, functions `tsc` clean.
 - Remaining blockers (unchanged): real Firebase projects + App Check console enforcement, branding assets (25-byte stubs), physical-device gates, firebase-admin v14 modular migration (v12 pinned + uuid override), live auth providers.
+
+## Phase 6 (2026-12-13) — theme-token enforcement + rules expansion
+- All hardcoded `Color(0x…)` literals removed from `lib/views/**` and `lib/widgets/**`; widgets use `context.fixTheme` (ThemeExtension). New exact-value tokens in `design_tokens.dart`: `systemBlue` #007AFF, `systemGreen` #34C759, `systemOrange` #FF9F0A, `systemRed` #FF3B30, `labelSecondary` #6E6E73, `fill` #F2F2F7, `separator` #E5E5EA, `selectedFill` #E5F1FF, `mapPlaceholder` #E8ECEF, `materialGrey600`.
+- Status-chip colors now come from tokens: submitted→systemGray, verified→systemBlue, assigned→secondary (#456081), inProgress→ctaOrange (#FF6B35), resolved→severityLow (#43A047). One intentional visual change vs pre-Phase-6 (in-progress orange aligns with design system); goldens regenerated (diff verified = chip color + one text color, reverted to exact token).
+- Branding: misspelled `spalshscreen.jpeg` copied to correct `splashscreen.jpeg` (1512x2688 real JPEG), misspelled file removed. `logo.png` and `assets/images/*.png` remain 25-byte stubs — launcher icons/splash generation still blocked.
+- Rules tests expanded 6→10 (emulator, all pass): officer resolve without photo denied, officer wrong-ward denied, double-confirm denied, confirm-as-other denied, signed-out read denied, leaderboard write denied.
+- Gates: analyze clean, format clean, 49 flutter tests pass, 10 rules tests pass, functions `tsc` clean, coverage 75.0% (686/915).

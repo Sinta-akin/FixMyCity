@@ -2,6 +2,7 @@
 // ponytail: stateless pill-style toggle matching the screenshot design
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class LanguageToggle extends StatelessWidget {
   const LanguageToggle({
@@ -41,12 +42,13 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF007AFF) : const Color(0xFFF2F2F7),
+          color: active ? theme.systemBlue : theme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(
@@ -54,7 +56,7 @@ class _Pill extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: active ? Colors.white : const Color(0xFF6E6E73),
+            color: active ? Colors.white : theme.onSurfaceVariant,
           ),
         ),
       ),

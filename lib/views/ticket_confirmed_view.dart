@@ -9,6 +9,7 @@ import 'package:fixmycity/widgets/primary_button.dart';
 import 'package:fixmycity/widgets/outline_button.dart';
 import 'package:fixmycity/viewmodels/issue_detail_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class TicketConfirmedView extends StatelessWidget {
   const TicketConfirmedView({super.key, required this.ticketId});
@@ -17,9 +18,10 @@ class TicketConfirmedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = context.fixTheme;
     final hasWa = whatsappNumber.isNotEmpty;
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8F7),
+      backgroundColor: theme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -34,7 +36,7 @@ class TicketConfirmedView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Spacer(),
-            const Icon(Icons.check_circle, size: 72, color: Color(0xFF43A047)),
+            Icon(Icons.check_circle, size: 72, color: theme.severityLow),
             const SizedBox(height: 20),
             Text(
               l10n.s('ticket_confirmed_title'),
@@ -45,7 +47,7 @@ class TicketConfirmedView extends StatelessWidget {
             Text(
               l10n.s('ticket_confirmed_body'),
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey[600]),
+              style: TextStyle(color: theme.onSurfaceVariant),
             ),
             const SizedBox(height: 20),
             Container(
@@ -53,13 +55,16 @@ class TicketConfirmedView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE5E5EA)),
+                border: Border.all(color: theme.surfaceContainerHigh),
               ),
               child: Column(
                 children: [
                   Text(
                     l10n.s('ticket_id'),
-                    style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                    style: TextStyle(
+                      color: theme.onSurfaceVariant,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -96,7 +101,7 @@ class TicketConfirmedView extends StatelessWidget {
               Text(
                 l10n.s('whatsapp_unavailable'),
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                style: TextStyle(color: theme.onSurfaceVariant, fontSize: 13),
               ),
             const SizedBox(height: 12),
             TextButton(

@@ -35,6 +35,7 @@ class FixMyCityTheme {
   static const Color surfaceContainerHigh = Color(0xFFE5E9E3);
   static const Color surfaceVariant = Color(0xFFDAE5DA);
   static const Color onSurfaceVariant = Color(0xFF3F4941);
+  static const Color onSurfaceVariantLight = Color(0xFF8E8E93);
   static const Color outline = Color(0xFF6F7A70);
   static const Color outlineVariant = Color(0xFFBEC9BF);
   static const Color severityCritical = Color(0xFFE53935);
@@ -57,6 +58,31 @@ class FixMyCityTheme {
   static const Color onError = Color(0xFFFFFFFF);
   static const Color errorContainer = Color(0xFFFFDAD6);
   static const Color onErrorContainer = Color(0xFF690006);
+
+  // Semantic aliases for common iOS-style colors used in code.
+  // Values match the exact hexes previously inlined in views/widgets,
+  // so tokenization preserves visuals 1:1.
+  static const Color systemBlue = Color(0xFF007AFF); // iOS blue (accent)
+  static const Color systemGreen = Color(0xFF34C759); // iOS green (resolved)
+  static const Color systemOrange = Color(
+    0xFFFF9F0A,
+  ); // iOS orange (in progress)
+  static const Color systemRed = Color(0xFFFF3B30); // iOS red (destructive)
+  static const Color systemGray = Color(0xFF8E8E93); // iOS label tertiary
+  static const Color systemGrayDark = onSurfaceVariant; // #3F4941
+  static const Color systemGrayLight = Color(0xFFD1D1D6); // iOS disabled fill
+  static const Color labelSecondary = Color(0xFF6E6E73); // iOS label secondary
+  static const Color fill = Color(0xFFF2F2F7); // iOS grouped background fill
+  static const Color separator = Color(0xFFE5E5EA); // iOS separator
+  static const Color selectedFill = Color(0xFFE5F1FF); // selected chip fill
+  static const Color mapPlaceholder = Color(
+    0xFFE8ECEF,
+  ); // map offline placeholder
+  static const Color materialGrey600 = Color(0xFF757575); // = Colors.grey[600]
+  static const Color darkSurface = Color(0xFF1C1C1E); // iOS dark card
+  static const Color darkBackground = Color(0xFF0D0D0F); // iOS dark bg
+  static const Color lightBackground = Color(0xFFF5F5F7); // iOS light bg
+  static const Color hairlineBorder = Color(0x0D000000); // 5% black
 
   // Border Radius
   static const double borderRadiusSm = 8.0;

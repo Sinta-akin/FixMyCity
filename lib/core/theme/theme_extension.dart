@@ -34,6 +34,7 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
     this.surfaceContainerHigh = FixMyCityTheme.surfaceContainerHigh,
     this.surfaceVariant = FixMyCityTheme.surfaceVariant,
     this.onSurfaceVariant = FixMyCityTheme.onSurfaceVariant,
+    this.onSurfaceVariantLight = FixMyCityTheme.onSurfaceVariantLight,
     this.outline = FixMyCityTheme.outline,
     this.outlineVariant = FixMyCityTheme.outlineVariant,
     this.severityCritical = FixMyCityTheme.severityCritical,
@@ -57,6 +58,24 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
     this.onError = FixMyCityTheme.onError,
     this.errorContainer = FixMyCityTheme.errorContainer,
     this.onErrorContainer = FixMyCityTheme.onErrorContainer,
+    // Semantic aliases
+    this.systemBlue = FixMyCityTheme.systemBlue,
+    this.systemGreen = FixMyCityTheme.systemGreen,
+    this.systemOrange = FixMyCityTheme.systemOrange,
+    this.systemRed = FixMyCityTheme.systemRed,
+    this.systemGray = FixMyCityTheme.systemGray,
+    this.systemGrayDark = FixMyCityTheme.systemGrayDark,
+    this.systemGrayLight = FixMyCityTheme.systemGrayLight,
+    this.darkSurface = FixMyCityTheme.darkSurface,
+    this.darkBackground = FixMyCityTheme.darkBackground,
+    this.lightBackground = FixMyCityTheme.lightBackground,
+    this.hairlineBorder = FixMyCityTheme.hairlineBorder,
+    this.labelSecondary = FixMyCityTheme.labelSecondary,
+    this.fill = FixMyCityTheme.fill,
+    this.separator = FixMyCityTheme.separator,
+    this.selectedFill = FixMyCityTheme.selectedFill,
+    this.mapPlaceholder = FixMyCityTheme.mapPlaceholder,
+    this.materialGrey600 = FixMyCityTheme.materialGrey600,
   });
 
   final Color primary;
@@ -88,6 +107,7 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
   final Color surfaceContainerHigh;
   final Color surfaceVariant;
   final Color onSurfaceVariant;
+  final Color onSurfaceVariantLight;
   final Color outline;
   final Color outlineVariant;
   final Color severityCritical;
@@ -110,6 +130,24 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
   final Color onError;
   final Color errorContainer;
   final Color onErrorContainer;
+  // Semantic aliases
+  final Color systemBlue;
+  final Color systemGreen;
+  final Color systemOrange;
+  final Color systemRed;
+  final Color systemGray;
+  final Color systemGrayDark;
+  final Color systemGrayLight;
+  final Color darkSurface;
+  final Color darkBackground;
+  final Color lightBackground;
+  final Color hairlineBorder;
+  final Color labelSecondary;
+  final Color fill;
+  final Color separator;
+  final Color selectedFill;
+  final Color mapPlaceholder;
+  final Color materialGrey600;
 
   @override
   FixMyCityThemeExtension copyWith({
@@ -142,6 +180,7 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
     Color? surfaceContainerHigh,
     Color? surfaceVariant,
     Color? onSurfaceVariant,
+    Color? onSurfaceVariantLight,
     Color? outline,
     Color? outlineVariant,
     Color? severityCritical,
@@ -164,6 +203,24 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
     Color? onError,
     Color? errorContainer,
     Color? onErrorContainer,
+    // Semantic aliases
+    Color? systemBlue,
+    Color? systemGreen,
+    Color? systemOrange,
+    Color? systemRed,
+    Color? systemGray,
+    Color? systemGrayDark,
+    Color? systemGrayLight,
+    Color? darkSurface,
+    Color? darkBackground,
+    Color? lightBackground,
+    Color? hairlineBorder,
+    Color? labelSecondary,
+    Color? fill,
+    Color? separator,
+    Color? selectedFill,
+    Color? mapPlaceholder,
+    Color? materialGrey600,
   }) {
     return FixMyCityThemeExtension(
       primary: primary ?? this.primary,
@@ -195,6 +252,8 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
       surfaceContainerHigh: surfaceContainerHigh ?? this.surfaceContainerHigh,
       surfaceVariant: surfaceVariant ?? this.surfaceVariant,
       onSurfaceVariant: onSurfaceVariant ?? this.onSurfaceVariant,
+      onSurfaceVariantLight:
+          onSurfaceVariantLight ?? this.onSurfaceVariantLight,
       outline: outline ?? this.outline,
       outlineVariant: outlineVariant ?? this.outlineVariant,
       severityCritical: severityCritical ?? this.severityCritical,
@@ -224,6 +283,24 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
       onError: onError ?? this.onError,
       errorContainer: errorContainer ?? this.errorContainer,
       onErrorContainer: onErrorContainer ?? this.onErrorContainer,
+      // Semantic aliases
+      systemBlue: systemBlue ?? this.systemBlue,
+      systemGreen: systemGreen ?? this.systemGreen,
+      systemOrange: systemOrange ?? this.systemOrange,
+      systemRed: systemRed ?? this.systemRed,
+      systemGray: systemGray ?? this.systemGray,
+      systemGrayDark: systemGrayDark ?? this.systemGrayDark,
+      systemGrayLight: systemGrayLight ?? this.systemGrayLight,
+      darkSurface: darkSurface ?? this.darkSurface,
+      darkBackground: darkBackground ?? this.darkBackground,
+      lightBackground: lightBackground ?? this.lightBackground,
+      hairlineBorder: hairlineBorder ?? this.hairlineBorder,
+      labelSecondary: labelSecondary ?? this.labelSecondary,
+      fill: fill ?? this.fill,
+      separator: separator ?? this.separator,
+      selectedFill: selectedFill ?? this.selectedFill,
+      mapPlaceholder: mapPlaceholder ?? this.mapPlaceholder,
+      materialGrey600: materialGrey600 ?? this.materialGrey600,
     );
   }
 
@@ -308,6 +385,11 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
         other.onSurfaceVariant,
         t,
       )!,
+      onSurfaceVariantLight: Color.lerp(
+        onSurfaceVariantLight,
+        other.onSurfaceVariantLight,
+        t,
+      )!,
       outline: Color.lerp(outline, other.outline, t)!,
       outlineVariant: Color.lerp(outlineVariant, other.outlineVariant, t)!,
       severityCritical: Color.lerp(
@@ -378,6 +460,24 @@ class FixMyCityThemeExtension extends ThemeExtension<FixMyCityThemeExtension> {
         other.onErrorContainer,
         t,
       )!,
+      // Semantic aliases
+      systemBlue: Color.lerp(systemBlue, other.systemBlue, t)!,
+      systemGreen: Color.lerp(systemGreen, other.systemGreen, t)!,
+      systemOrange: Color.lerp(systemOrange, other.systemOrange, t)!,
+      systemRed: Color.lerp(systemRed, other.systemRed, t)!,
+      systemGray: Color.lerp(systemGray, other.systemGray, t)!,
+      systemGrayDark: Color.lerp(systemGrayDark, other.systemGrayDark, t)!,
+      systemGrayLight: Color.lerp(systemGrayLight, other.systemGrayLight, t)!,
+      darkSurface: Color.lerp(darkSurface, other.darkSurface, t)!,
+      darkBackground: Color.lerp(darkBackground, other.darkBackground, t)!,
+      lightBackground: Color.lerp(lightBackground, other.lightBackground, t)!,
+      hairlineBorder: Color.lerp(hairlineBorder, other.hairlineBorder, t)!,
+      labelSecondary: Color.lerp(labelSecondary, other.labelSecondary, t)!,
+      fill: Color.lerp(fill, other.fill, t)!,
+      separator: Color.lerp(separator, other.separator, t)!,
+      selectedFill: Color.lerp(selectedFill, other.selectedFill, t)!,
+      mapPlaceholder: Color.lerp(mapPlaceholder, other.mapPlaceholder, t)!,
+      materialGrey600: Color.lerp(materialGrey600, other.materialGrey600, t)!,
     );
   }
 }

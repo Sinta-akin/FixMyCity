@@ -2,6 +2,7 @@
 // ponytail: stateless, secondary actions
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class OutlineButton extends StatelessWidget {
   const OutlineButton({
@@ -16,11 +17,12 @@ class OutlineButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return OutlinedButton(
       onPressed: enabled ? onPressed : null,
       style: OutlinedButton.styleFrom(
-        foregroundColor: const Color(0xFF007AFF),
-        side: const BorderSide(color: Color(0xFF007AFF), width: 1),
+        foregroundColor: theme.systemBlue,
+        side: BorderSide(color: theme.systemBlue, width: 1),
         padding: const EdgeInsets.symmetric(vertical: 16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),

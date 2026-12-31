@@ -2,6 +2,7 @@
 // ponytail: officer-facing dashboard with stats and priority queue
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 import 'package:fixmycity/viewmodels/officer_dashboard_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
@@ -36,13 +37,14 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8F7),
+      backgroundColor: theme.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: const Color(0xFF0D0D0F),
+        foregroundColor: theme.darkBackground,
         title: Row(
           children: [
             Text(
@@ -57,7 +59,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFFF6B35),
+                color: theme.ctaOrange,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -77,7 +79,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
       ),
       body: RefreshIndicator(
         onRefresh: _vm.refresh,
-        color: const Color(0xFF137547),
+        color: theme.primary,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
           children: [
@@ -89,7 +91,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                     title: l10n.s('total_received'),
                     value: '${_vm.totalCount}',
                     icon: Icons.assignment,
-                    color: const Color(0xFF007AFF),
+                    color: theme.systemBlue,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -98,7 +100,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                     title: l10n.s('resolved'),
                     value: '${_vm.resolvedPercent}%',
                     icon: Icons.check_circle,
-                    color: const Color(0xFF43A047),
+                    color: theme.severityLow,
                   ),
                 ),
               ],
@@ -111,7 +113,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                     title: l10n.s('avg_fix_time'),
                     value: '${_vm.avgResolutionHours} hrs',
                     icon: Icons.access_time,
-                    color: const Color(0xFF007AFF),
+                    color: theme.systemBlue,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -120,7 +122,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                     title: l10n.s('sla_breach'),
                     value: '${_vm.slaBreachCount}',
                     icon: Icons.warning,
-                    color: const Color(0xFFFF3B30),
+                    color: theme.systemRed,
                   ),
                 ),
               ],
@@ -131,10 +133,10 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
               children: [
                 Text(
                   l10n.s('priority_queue'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0D0D0F),
+                    color: theme.darkBackground,
                   ),
                 ),
                 const Spacer(),
@@ -142,7 +144,7 @@ class _OfficerDashboardViewState extends State<OfficerDashboardView> {
                   '${_vm.prioritizedIssueCount} ${l10n.s('open_issues')}',
                   style: TextStyle(
                     fontSize: 13,
-                    color: Colors.grey[600],
+                    color: theme.materialGrey600,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -184,6 +186,7 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.fixTheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -199,10 +202,10 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF0D0D0F),
+                color: theme.darkBackground,
               ),
             ),
             const SizedBox(height: 6),
@@ -211,7 +214,7 @@ class _StatCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: Colors.grey[600],
+                color: theme.materialGrey600,
               ),
             ),
           ],

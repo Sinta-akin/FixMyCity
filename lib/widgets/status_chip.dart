@@ -2,6 +2,7 @@
 // ponytail: small pill-shaped status indicator
 
 import 'package:flutter/material.dart';
+import 'package:fixmycity/core/theme/theme_extension.dart';
 
 class StatusChip extends StatelessWidget {
   const StatusChip({super.key, required this.label, this.color});
@@ -10,7 +11,8 @@ class StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? const Color(0xFF007AFF);
+    final theme = context.fixTheme;
+    final c = color ?? theme.systemBlue;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(

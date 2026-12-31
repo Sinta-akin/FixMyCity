@@ -65,4 +65,38 @@ describe("FixMyStreet rules", () => {
     const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
     await assertFails(alice.doc("issues/FMS-4").update({ status: "resolved" }));
   });
+
+  it("officer cannot resolve without a resolution photo", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc("issues/FMS-5").set({ reporterUid: "alice", status: "inProgress", wardKey: "KMC|Kathmandu|12", resolutionPhotoUrl: null });
+    });
+    const officer = testEnv.authenticatedContext("officer1", { role: "officer", wardKeys: ["KMC|Kathmandu|12"] }).firestore();
+    await assertFails(officer.doc("issues/FMS-5").update({ status: "resolved" }));
+    await assertFails(officer.doc("issues/FMS-5").update({ status: "resolved", resolutionPhotoUrl: null }));
+  });
+
+  it("officer cannot update issues outside assigned wards", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc("issues/FMS-6").set({ reporterUid: "alice", status: "submitted", wardKey: "KMC|Kathmandu|12" });
+    });
+    const otherWardOfficer = testEnv.authenticatedContext("officer2", { role: "officer", wardKeys: ["KMC|Kathmandu|13"] }).firestore();
+    await assertFails(otherWardOfficer.doc("issues/FMS-6").update({ status: "inProgress" }));
+  });
+
+  it("second confirmation by same user is denied", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.firestore().doc("issues/FMS-7/confirmations/alice").set({ createdAt: "2026-01-01T00:00:00Z" });
+    });
+    const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
+    await assertFails(alice.doc("issues/FMS-7/confirmations/alice").set({ createdAt: "2026-01-02T00:00:00Z" }));
+    await assertFails(alice.doc("issues/FMS-7/confirmations/bob").set({ createdAt: "2026-01-02T00:00:00Z" }));
+  });
+
+  it("signed-out cannot read issues or profiles; leaderboard is write-denied", async () => {
+    const anon = testEnv.unauthenticatedContext().firestore();
+    await assertFails(anon.doc("issues/FMS-1").get());
+    await assertFails(anon.doc("users/alice").get());
+    const alice = testEnv.authenticatedContext("alice", { role: "citizen" }).firestore();
+    await assertFails(alice.doc("leaderboard/alice").set({ points: 999 }));
+  });
 });
