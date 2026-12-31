@@ -1,7 +1,6 @@
 // FixMyStreet — Splash View (Apple HIG motion design)
 // ponytail: zero force-unwraps, all AnimationControllers disposed
 
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fixmycity/core/di.dart';
