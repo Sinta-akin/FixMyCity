@@ -1,14 +1,14 @@
-// FixMyStreet — Home / Community Feed View
-// ponytail: thin view, reactive to FeedViewModel
+// FixMyStreet — Home / Citizen Feed View
+// ponytail: thin view, reactive to FeedViewModel, matches Stitch design
 
 import 'package:flutter/material.dart';
 import 'package:fixmycity/viewmodels/feed_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
-import 'package:fixmycity/widgets/language_toggle.dart';
 import 'package:fixmycity/widgets/issue_card.dart';
 import 'package:fixmycity/widgets/empty_state.dart';
 import 'package:fixmycity/widgets/primary_button.dart';
+import 'package:fixmycity/widgets/language_toggle.dart';
 import 'package:fixmycity/views/report_issue_view.dart';
 
 class HomeView extends StatefulWidget {
@@ -43,7 +43,7 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF6F8F7),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -51,20 +51,39 @@ class _HomeViewState extends State<HomeView> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.s('app_title'),
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.25,
-              ),
+            Row(
+              children: [
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF137547),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(
+                    Icons.edit_road,
+                    size: 20,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.s('app_title'),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.25,
+                    color: Color(0xFF0D0D0F),
+                  ),
+                ),
+              ],
             ),
             Text(
               'Ward No. 12 • Kathmandu',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: const Color(0xFF6E6E73),
+                color: Color(0xFF6E6E73),
               ),
             ),
           ],
@@ -76,7 +95,9 @@ class _HomeViewState extends State<HomeView> {
               showDialog(
                 context: context,
                 builder: (_) => AlertDialog(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   title: Text(l10n.s('language')),
                   content: LanguageToggle(
                     currentLang: _vm.language,
@@ -95,7 +116,7 @@ class _HomeViewState extends State<HomeView> {
       ),
       body: RefreshIndicator(
         onRefresh: _vm.refresh,
-        color: const Color(0xFF007AFF),
+        color: const Color(0xFF137547),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
           children: [
@@ -117,6 +138,7 @@ class _HomeViewState extends State<HomeView> {
                   ),
                 ),
               ),
+            const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               height: 56,
@@ -131,7 +153,7 @@ class _HomeViewState extends State<HomeView> {
                 fullWidth: true,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             Row(
               children: [
                 Expanded(
@@ -235,7 +257,7 @@ class _HomeViewState extends State<HomeView> {
       floatingActionButton: _vm.pendingSyncCount > 0
           ? FloatingActionButton.small(
               onPressed: _vm.refresh,
-              backgroundColor: const Color(0xFFFF9F0A),
+              backgroundColor: const Color(0xFFFF6B35),
               foregroundColor: Colors.white,
               elevation: 0,
               child: const Icon(Icons.sync, size: 18),
@@ -275,7 +297,7 @@ class _SectionHeader extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF007AFF),
+              color: Color(0xFF137547),
             ),
           ),
         ),

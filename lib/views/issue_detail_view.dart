@@ -2,6 +2,7 @@
 // ponytail: status timeline, upvote, WhatsApp share, officer actions
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:fixmycity/viewmodels/issue_detail_viewmodel.dart';
 import 'package:fixmycity/core/di.dart';
 import 'package:fixmycity/data/models/issue_report.dart';
@@ -49,7 +50,7 @@ class _IssueDetailViewState extends State<IssueDetailView> {
     final color = issue.severityLevel.colorEn;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF6F8F7),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -153,8 +154,9 @@ class _IssueDetailViewState extends State<IssueDetailView> {
                   child: OutlineButton(
                     label: _vm.hasConfirmed ? l10n.s('confirm_issue') : l10n.s('confirm_issue'),
                     onPressed: () {
-                      if (_vm.hasConfirmed) return;
-                      _vm.confirmIssue().then((_) {});
+                      if (!_vm.hasConfirmed) {
+                        _vm.confirmIssue();
+                      }
                     },
                     enabled: !_vm.hasConfirmed,
                   ),

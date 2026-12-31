@@ -26,12 +26,11 @@ class AppDI {
   static Future<void> init() async {
     _instance = AppDI._();
     final storage = await LocalStorage.getInstance();
-    _instance = AppDI._()
-      ..localStorage = storage
-      ..issueRepository = IssueRepository(storage)
-      ..locationRepository = LocationRepository(storage)
-      ..authRepository = AuthRepository(storage)
-      ..splashViewModel = SplashViewModel(_instance!.issueRepository);
+    _instance!.localStorage = storage;
+    _instance!.issueRepository = IssueRepository(storage);
+    _instance!.locationRepository = LocationRepository(storage);
+    _instance!.authRepository = AuthRepository(storage);
+    _instance!.splashViewModel = SplashViewModel(_instance!.issueRepository);
     await _instance!.issueRepository.seedIfEmpty();
     await _instance!.splashViewModel.initialize();
   }

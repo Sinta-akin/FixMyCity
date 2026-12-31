@@ -8,6 +8,7 @@ import 'package:fixmycity/data/models/issue_report.dart';
 import 'package:fixmycity/core/l10n/app_localizations.dart';
 import 'package:fixmycity/widgets/issue_card.dart';
 import 'package:fixmycity/widgets/empty_state.dart';
+import 'package:fixmycity/views/report_issue_view.dart';
 
 class MyReportsView extends StatefulWidget {
   const MyReportsView({super.key});
@@ -45,7 +46,7 @@ class _MyReportsViewState extends State<MyReportsView>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF6F8F7),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -58,6 +59,18 @@ class _MyReportsViewState extends State<MyReportsView>
             letterSpacing: -0.25,
           ),
         ),
+        actions: [
+          IconButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ReportIssueView(),
+              ),
+            ),
+            icon: const Icon(Icons.add),
+            color: const Color(0xFF007AFF),
+          ),
+        ],
       ),
       body: Column(
         children: [
