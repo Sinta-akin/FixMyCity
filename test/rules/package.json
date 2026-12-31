@@ -5,8 +5,12 @@
     "test": "jest --runInBand"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^3.0.3",
-    "firebase": "^10.12.0",
-    "jest": "^29.7.0"
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.5.0",
+    "jest": "^30.5.2"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   }
 }

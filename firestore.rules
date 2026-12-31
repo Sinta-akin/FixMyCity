@@ -25,11 +25,15 @@ service cloud.firestore {
     match /issues/{ticketId} {
       allow read: if signedIn();
       // Citizen creates own report; server fields must be defaults.
+      // Severity is server-computed (onIssueCreated overwrites), so a
+      // citizen may only ever write the zero defaults at create.
       allow create: if signedIn()
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.status == 'submitted'
         && request.resource.data.confirmations == 0
         && request.resource.data.pointsAwarded == false
+        && request.resource.data.severityScore == 0
+        && request.resource.data.severityLevel == 'low'
         && request.resource.data.size() < 30;
       // Citizen edits: none (confirm via Cloud Function callable).
       // Officer edits status fields only; photo required to resolve.
