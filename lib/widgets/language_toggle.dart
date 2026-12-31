@@ -2,7 +2,6 @@
 // ponytail: stateless toggle, caller handles state
 
 import 'package:flutter/material.dart';
-import 'package:fixmycity/core/l10n/app_localizations.dart';
 
 class LanguageToggle extends StatelessWidget {
   const LanguageToggle({
@@ -15,7 +14,6 @@ class LanguageToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isNe = currentLang == 'ne';
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -27,12 +25,13 @@ class LanguageToggle extends StatelessWidget {
         children: [
           _Pill(
             label: 'EN',
-            active: !isNe,
+            active: currentLang == 'en',
             onTap: () => onChanged('en'),
           ),
+          const SizedBox(width: 6),
           _Pill(
             label: 'ने',
-            active: isNe,
+            active: currentLang == 'ne',
             onTap: () => onChanged('ne'),
           ),
         ],

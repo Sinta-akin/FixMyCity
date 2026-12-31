@@ -22,10 +22,14 @@ class ReportIssueViewModel extends BaseViewModel {
   String? _landmark;
   Ward? _ward;
   bool _locationLoading = false;
+  String? _voiceNote;
+  bool _isRecording = false;
 
   IssueCategory get category => _category;
   String get description => _description;
   String? get photoPath => _photoPath;
+  String? get voiceNote => _voiceNote;
+  bool get isRecording => _isRecording;
   double? get latitude => _latitude;
   double? get longitude => _longitude;
   String? get address => _address;
@@ -99,6 +103,21 @@ class ReportIssueViewModel extends BaseViewModel {
 
   void setAddress(String value) => _address = value;
   void setLandmark(String value) => _landmark = value;
+  void setVoiceNote(String? value) {
+    _voiceNote = value;
+    notifyListeners();
+  }
+
+  void toggleVoiceRecording() {
+    _isRecording = !_isRecording;
+    if (_isRecording) {
+      setError('Recording voice note...');
+    } else {
+      setVoiceNote('Voice note recorded');
+      setError(null);
+    }
+    notifyListeners();
+  }
 
   Future<void> submit() async {
     if (!canSubmit) {

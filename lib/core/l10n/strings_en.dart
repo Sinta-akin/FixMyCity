@@ -98,6 +98,7 @@ const Map<String, String> stringsEn = {
   'sort_newest': 'Newest',
   'sort_oldest': 'Oldest',
   'sort_severity': 'Severity',
+  'open_issues': 'open issues',
   'points_label': '{points} pts',
   'badge_locked': 'Locked',
   'view_details': 'View Details',

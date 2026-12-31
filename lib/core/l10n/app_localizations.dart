@@ -1,4 +1,4 @@
-// FixMyStreet — Localization delegate (EN / नेपाली)
+// FixMyStreet — Localization delegate (EN / नेपाली / हिन्दी)
 // ponytail: no intl/ARB, plain Dart map-based localization
 
 import 'package:flutter/material.dart';
